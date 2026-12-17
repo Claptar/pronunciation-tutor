@@ -1,0 +1,245 @@
+{
+ "about": "Native RP vowel targets for the tutor: 2-D Gaussians on the chart x = z log F2, y = z log F1. Each speaker is z-scored over the stressed monophthongs of the passage (VCTK sentences 1-24); formants are Praat Burg with the ceiling chosen per speaker from the passage (Fast Track).",
+ "corpus": "VCTK, speakers from southern England",
+ "speakers": [
+  "vctk_p225",
+  "vctk_p226",
+  "vctk_p228",
+  "vctk_p229",
+  "vctk_p231",
+  "vctk_p232",
+  "vctk_p239",
+  "vctk_p240",
+  "vctk_p243",
+  "vctk_p250",
+  "vctk_p254",
+  "vctk_p257",
+  "vctk_p258",
+  "vctk_p268",
+  "vctk_p273",
+  "vctk_p274"
+ ],
+ "tokens": 5666,
+ "vowels": [
+  {
+   "k": "iː",
+   "words": "sheep, need, clean",
+   "long": true,
+   "n": 560,
+   "mean": [
+    1.3093299865722656,
+    -1.2356499433517456
+   ],
+   "cov": [
+    [
+     0.134883,
+     -0.028787
+    ],
+    [
+     -0.028787,
+     0.270137
+    ]
+   ]
+  },
+  {
+   "k": "ɪ",
+   "words": "ship, sick, gym",
+   "long": false,
+   "n": 1002,
+   "mean": [
+    0.604889988899231,
+    -0.5787400007247925
+   ],
+   "cov": [
+    [
+     0.223256,
+     0.034967
+    ],
+    [
+     0.034967,
+     0.543151
+    ]
+   ]
+  },
+  {
+   "k": "e",
+   "words": "bread, bed",
+   "long": false,
+   "n": 978,
+   "mean": [
+    0.32681000232696533,
+    0.6300100088119507
+   ],
+   "cov": [
+    [
+     0.149881,
+     -0.012577
+    ],
+    [
+     -0.012577,
+     0.240472
+    ]
+   ]
+  },
+  {
+   "k": "æ",
+   "words": "jam, bad, cat",
+   "long": false,
+   "n": 620,
+   "mean": [
+    -0.04789000004529953,
+    1.2030800580978394
+   ],
+   "cov": [
+    [
+     0.10594,
+     -0.009547
+    ],
+    [
+     -0.009547,
+     0.83993
+    ]
+   ]
+  },
+  {
+   "k": "ʌ",
+   "words": "bus, mud, mother",
+   "long": false,
+   "n": 544,
+   "mean": [
+    -0.5997200012207031,
+    0.6144599914550781
+   ],
+   "cov": [
+    [
+     0.174288,
+     0.037161
+    ],
+    [
+     0.037161,
+     0.415412
+    ]
+   ]
+  },
+  {
+   "k": "ɑː",
+   "words": "father, card, stars",
+   "long": true,
+   "n": 231,
+   "mean": [
+    -0.7876600027084351,
+    1.2662299871444702
+   ],
+   "cov": [
+    [
+     0.174331,
+     0.0382
+    ],
+    [
+     0.0382,
+     0.15897
+    ]
+   ]
+  },
+  {
+   "k": "ɒ",
+   "words": "shot, knock, dog, collar",
+   "long": false,
+   "n": 634,
+   "mean": [
+    -1.1215200424194336,
+    0.36441001296043396
+   ],
+   "cov": [
+    [
+     0.242105,
+     0.014874
+    ],
+    [
+     0.014874,
+     0.336323
+    ]
+   ]
+  },
+  {
+   "k": "ɔː",
+   "words": "caller, water, board",
+   "long": true,
+   "n": 454,
+   "mean": [
+    -1.736680030822754,
+    -0.32512998580932617
+   ],
+   "cov": [
+    [
+     0.312,
+     0.063417
+    ],
+    [
+     0.063417,
+     0.201603
+    ]
+   ]
+  },
+  {
+   "k": "ʊ",
+   "words": "good, book, foot",
+   "long": false,
+   "n": 129,
+   "mean": [
+    -0.06971000134944916,
+    -0.3816699981689453
+   ],
+   "cov": [
+    [
+     0.38404,
+     -0.038787
+    ],
+    [
+     -0.038787,
+     0.32698
+    ]
+   ]
+  },
+  {
+   "k": "uː",
+   "words": "news, food, you",
+   "long": true,
+   "n": 343,
+   "mean": [
+    0.6716200113296509,
+    -1.1544699668884277
+   ],
+   "cov": [
+    [
+     0.447728,
+     -0.140687
+    ],
+    [
+     -0.140687,
+     0.37811
+    ]
+   ]
+  },
+  {
+   "k": "ɜː",
+   "words": "birthday, Thursday, word",
+   "long": true,
+   "n": 171,
+   "mean": [
+    -0.07338999956846237,
+    0.7121800184249878
+   ],
+   "cov": [
+    [
+     0.095085,
+     -0.007466
+    ],
+    [
+     -0.007466,
+     0.124088
+    ]
+   ]
+  }
+ ]
+}

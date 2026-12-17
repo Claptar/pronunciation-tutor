@@ -34,6 +34,7 @@ pm.page`), after the steps below.
 - **Recommended v2 stack:** Burg formants with a per-speaker ceiling (Fast Track), z-normalised over a read passage,
   scored against native distributions as minimal-pair decisions. Keep neural models out of grading.
 - **Not measured yet:** agreement with a listener on learner speech (see the recording protocol).
+- **Built:** a local practice page on that stack (below).
 
 ## Setup
 
@@ -92,6 +93,37 @@ uv run pm report
 The distilled probe (tier 1) is trained once with `uv run python -c "from pm.pipeline import train_probe; train_probe()"`
 after `data`; it uses 10 VCTK speakers that are not in the evaluation set.
 
+## Practice page (v2 prototype)
+
+The recommended stack, built as a page you can use: you calibrate once by reading the passage, then practise
+minimal pairs and see each take land among the native speakers' vowels.
+
+```powershell
+uv run pm tutor serve
+```
+
+Then open http://127.0.0.1:8000. The first start loads the alignment model (about 30 s). The server listens on this
+computer only, keeps no audio, and the calibration stays in the browser.
+
+- **Calibrate:** read the 24 passage sentences (at least 8). The server finds their stressed vowels, picks your Burg
+  ceiling, and z-scores your log F1–F3 over them. The page shows how far the chart would move if you read the passage
+  again, as a share of the gap between neighbouring vowels: about 0.22 with all 24 sentences, about 0.4 with 8.
+- **Practise:** say "Say sheep again." and so on. You get your dot with its 20–80% movement, which side of the
+  minimal pair it is on (sheep or ship, as a probability), whether it is inside the natives' range, and a hint only
+  when the take is not clearly on its own side.
+- **Targets:** `results/tutor_targets.json`, from the 16 VCTK speakers, each calibrated from the same 24 sentences.
+  Rebuild with `uv run pm tutor build` after `extract`.
+- **Check:** `uv run pm tutor validate` runs held-out natives through the page's own path (targets from the other
+  speakers, a profile from their passage, grades on their other sentences) → `results/tutor_validation.csv`.
+  Minimal pairs right: 81.6% (the evaluation's 81.7%). 95% ellipse hit: 91.5%. Partner's ellipse also hit: 64.8%.
+
+Known limits:
+- The targets come from read running speech, while the page asks for words in a carrier phrase, which are said more
+  carefully. A take beyond the native range on the far side from the partner is reported as an overshoot, not an
+  error.
+- In "full" and "fool" the dark l pulls F2 down, so both can land near ɔː. The h_d words (hood, who'd) avoid this.
+- Microphone recording in the page is untested here; file upload is tested.
+
 ## Learner recordings
 
 The one thing native corpora cannot tell is whether a verdict agrees with a human ear on learner speech. See
@@ -125,6 +157,7 @@ src/pm/
   cost.py             CPU time of the neural models
   learner.py          learner recordings: prepare, score against human labels
   report.py           figures and report
+  tutor/              the v2 practice page: core.py (calibrate, grade, native targets), server.py, static/index.html
 tools/                record.html, label.html (static pages)
 learner/prompts.json  the recording script
 ```

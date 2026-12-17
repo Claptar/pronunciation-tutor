@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vowel practice</title>
+<style>
+:root{color-scheme:light;--ink:#191919;--ink2:#666;--grid:#ececea;--axis:#c2c2c2;--surf:#fff;--bg:#f6f6f4;--line:#e2e2de;
+  --own:#257de0;--par:#f47230;--mut:#b4b4b4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,"Segoe UI",Roboto,sans-serif}
+header{max-width:1140px;margin:0 auto;padding:22px 24px 6px}
+h1{font-size:22px;line-height:1.2;margin:0}
+h2{font-size:17px;margin:0 0 6px}
+header p{margin:6px 0 0;color:var(--ink2);max-width:76ch}
+main{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(330px,1fr);gap:18px;max-width:1140px;margin:0 auto;padding:12px 24px 36px;align-items:start}
+@media (max-width:880px){main{grid-template-columns:1fr}}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.muted{color:var(--ink2)}
+.small{font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+button,.file{font:inherit;min-height:40px;border-radius:9px;border:1.5px solid var(--line);background:var(--surf);color:var(--ink);padding:0 14px;cursor:pointer}
+button:hover,.file:hover{border-color:var(--axis)}
+button:focus-visible,.file:focus-within{outline:2px solid var(--own);outline-offset:2px}
+button.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+button.rec{background:#c0392b;border-color:#c0392b;color:#fff}
+button:disabled{opacity:.4;cursor:default}
+button.link{border:0;min-height:0;padding:0;background:none;color:var(--own);text-decoration:underline}
+.file{display:inline-flex;align-items:center}
+.file input{position:absolute;width:1px;height:1px;opacity:0}
+#legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--ink);margin:0 0 6px}
+#legend span{display:inline-flex;align-items:center;gap:6px}
+#legend svg{flex:none}
+#chart{width:100%;height:auto;display:block;touch-action:manipulation}
+#chartnote{margin:6px 0 0}
+.prompt{font-size:26px;font-weight:700;line-height:1.25;margin:8px 0 2px}
+.sentences{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0}
+.sentences button{min-height:30px;min-width:34px;padding:0 6px;font-size:13px;border-radius:7px}
+.sentences button.done{background:#eef4fc;border-color:#bcd5f4}
+.sentences button.cur{border-color:var(--ink);font-weight:700}
+.words{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.pair{display:inline-flex;border:1.5px solid var(--line);border-radius:9px;overflow:hidden}
+.pair button{border:0;border-radius:0;min-height:34px;padding:0 11px}
+.pair button+button{border-left:1.5px solid var(--line)}
+.pair button[aria-pressed=true]{background:var(--ink);color:#fff}
+.label{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink2);margin:12px 0 2px}
+#verdict{font-size:20px;font-weight:700;line-height:1.25;margin:4px 0 8px}
+.bar{display:flex;gap:2px;height:14px;margin:4px 0 2px}
+.bar div{border-radius:3px;min-width:3px}
+.barlab{display:flex;justify-content:space-between;font-size:13px}
+.swatch{display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:-1px;margin-right:5px}
+ul.plain{list-style:none;padding:0;margin:4px 0}
+ul.plain li{margin:2px 0}
+#status{min-height:1.5em;margin-top:8px}
+#status.err{color:#b3261e}
+.hist{display:flex;flex-wrap:wrap;gap:4px;font-size:12px}
+.hist span{border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+details summary{cursor:pointer;color:var(--ink2);font-size:13px}
+footer{max-width:1140px;margin:0 auto;padding:0 24px 30px;color:var(--ink2);font-size:13px}
+footer p{max-width:90ch;margin:4px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>Where does your vowel land?</h1>
+  <p>Each ellipse holds half of the native speakers' tokens of a Southern British vowel. The chart is calibrated to your
+  own voice from a short passage, so a dot on it means the same thing for you as for them.</p>
+</header>
+<main>
+  <section class="card" aria-label="Vowel chart">
+    <div id="legend"></div>
+    <svg id="chart" viewBox="0 0 620 540" role="img" aria-label="Vowel chart"></svg>
+    <p id="chartnote" class="small muted">Left is front, right is back; top is close (tongue high), bottom is open.
+    Axes are z-scores of log F2 and log F1 over your passage. A short line on your dot runs from 20% to 80% of the vowel.</p>
+  </section>
+  <section class="card" id="panel" aria-live="polite">
+    <p class="muted">Loading…</p>
+  </section>
+</main>
+<footer>
+  <p>How far to trust it: in native running speech this chart puts a vowel closer to itself than to its minimal-pair
+  partner 82% of the time; when one vowel was spliced in place of the other, it followed the swap 84% of the time.
+  It has not yet been checked against a listener on learner speech. Nothing is stored on the server; the calibration
+  stays in this browser.</p>
+</footer>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const NS = 'http://www.w3.org/2000/svg';
+const KEY = 'pm.tutor.calibration.v1';
+const MIN_SENTENCES = 8;
+const ROUND = new Set(['ɒ', 'ɔː', 'ʊ', 'uː']);
+const COL = {own: '#257de0', par: '#f47230', mut: '#b4b4b4', ink: '#191919', ink2: '#666666', grid: '#ececea', axis: '#c2c2c2'};
+
+let S = null;                 // /api/setup
+let cal = load();             // {profile, means, sentences, wobble_sep}
+let takes = {};               // passage item -> WAV bytes
+let cur = 0;                  // passage sentence index
+let word = null;              // practice item
+const hist = {};              // practice item -> results
+let showMine = false;
+let mode = 'calib';
+let dom = null;               // chart domain
+
+function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c])); }
+function pct(p) { return Math.round(100 * p) + '%'; }
+function status(msg, err = false) { const el = $('#status'); if (!el) return; el.textContent = msg; el.className = err ? 'err' : ''; }
+
+// ---------------------------------------------------------------- audio
+const rec = {stream: null, mr: null, chunks: [], ac: null};
+function audioCtx() { return rec.ac || (rec.ac = new AudioContext()); }
+async function toggleRecord(btn, onDone) {
+  if (rec.mr && rec.mr.state === 'recording') { rec.mr.stop(); return; }
+  try {
+    rec.stream = rec.stream || await navigator.mediaDevices.getUserMedia(
+      {audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1}});
+  } catch (e) { status('The browser did not allow the microphone (' + e.name + ').', true); return; }
+  audioCtx();
+  rec.chunks = []; rec.mr = new MediaRecorder(rec.stream);
+  rec.mr.ondataavailable = e => rec.chunks.push(e.data);
+  rec.mr.onstop = async () => {
+    btn.textContent = 'Record'; btn.classList.remove('rec');
+    try { onDone(await toWav(await new Blob(rec.chunks).arrayBuffer())); }
+    catch (e) { status('Could not decode that take: ' + e.message, true); }
+  };
+  rec.mr.start(); btn.textContent = 'Stop'; btn.classList.add('rec');
+  status('Recording… press Stop when you have finished.');
+}
+async function toWav(arrayBuf) {
+  const b = await audioCtx().decodeAudioData(arrayBuf);
+  return wav(b.getChannelData(0), b.sampleRate);
+}
+function wav(x, sr) {  // 16-bit PCM mono
+  const n = x.length, b = new ArrayBuffer(44 + 2 * n), v = new DataView(b);
+  const s = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+  s(0, 'RIFF'); v.setUint32(4, 36 + 2 * n, true); s(8, 'WAVE'); s(12, 'fmt '); v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, 2 * sr, true);
+  v.setUint16(32, 2, true); v.setUint16(34, 16, true); s(36, 'data'); v.setUint32(40, 2 * n, true);
+  for (let i = 0; i < n; i++) v.setInt16(44 + 2 * i, Math.max(-1, Math.min(1, x[i])) * 32767, true);
+  return new Uint8Array(b);
+}
+let playing = null;
+function play(bytes) {
+  if (playing) URL.revokeObjectURL(playing);
+  playing = URL.createObjectURL(new Blob([bytes], {type: 'audio/wav'})); new Audio(playing).play();
+}
+async function post(url, fd) {
+  const r = await fetch(url, {method: 'POST', body: fd});
+  let j = null; try { j = await r.json(); } catch {}
+  if (!r.ok) throw new Error((j && (typeof j.detail === 'string' ? j.detail : JSON.stringify(j.detail))) || r.statusText);
+  return j;
+}
+
+// ---------------------------------------------------------------- calibration panel
+function calibPanel() {
+  mode = 'calib';
+  const P = S.passage, n = Object.keys(takes).length, it = P[cur];
+  $('#panel').innerHTML = `
+    <h2>1 · Calibrate to your voice</h2>
+    <p class="muted small">Read the passage aloud one sentence at a time, at your normal speed, about 30 cm from the
+    microphone. The chart then measures your vowels against your own voice. All ${P.length} sentences take about three
+    minutes and give the steadiest chart; at least ${MIN_SENTENCES} are needed.</p>
+    <div class="label">Sentence ${cur + 1} of ${P.length}${takes[it.item] ? ' · recorded' : ''}</div>
+    <div class="prompt">${esc(it.text)}</div>
+    <div class="row">
+      <button id="rec" class="primary">Record</button>
+      <button id="play" ${takes[it.item] ? '' : 'disabled'}>Play</button>
+      <button id="back" ${cur ? '' : 'disabled'}>◀ Back</button>
+      <button id="next" ${cur < P.length - 1 ? '' : 'disabled'}>Next ▶</button>
+    </div>
+    <div class="sentences" aria-label="Sentences">${P.map((p, i) =>
+      `<button data-i="${i}" class="${takes[p.item] ? 'done' : ''} ${i === cur ? 'cur' : ''}" aria-label="Sentence ${i + 1}${takes[p.item] ? ', recorded' : ''}">${i + 1}</button>`).join('')}</div>
+    <div class="row">
+      <button id="go" class="primary" ${n >= MIN_SENTENCES ? '' : 'disabled'}>Calibrate with ${n} sentence${n === 1 ? '' : 's'}</button>
+      <label class="file small">Upload recordings…<input id="up" type="file" accept="audio/*" multiple></label>
+      ${cal ? '<button id="cancel" class="link">Keep my calibration</button>' : ''}
+    </div>
+    <p class="small muted">Uploaded files are matched to sentences by a number in their name (en_s03.wav is sentence 3),
+    otherwise in name order.</p>
+    <div id="status"></div>`;
+  $('#rec').onclick = e => toggleRecord(e.currentTarget, bytes => {
+    takes[it.item] = bytes;
+    if (cur < P.length - 1) cur++;
+    calibPanel(); status(`Saved sentence ${P.indexOf(it) + 1}.`);
+  });
+  $('#play').onclick = () => play(takes[it.item]);
+  $('#back').onclick = () => { cur--; calibPanel(); };
+  $('#next').onclick = () => { cur++; calibPanel(); };
+  document.querySelectorAll('.sentences button').forEach(b => b.onclick = () => { cur = +b.dataset.i; calibPanel(); });
+  $('#go').onclick = () => calibrate(P.filter(p => takes[p.item]).map(p => [p.item, takes[p.item]]));
+  $('#up').onchange = e => upload([...e.target.files]);
+  if ($('#cancel')) $('#cancel').onclick = practicePanel;
+  draw();
+}
+async function upload(files) {
+  const P = S.passage;
+  files.sort((a, b) => a.name.localeCompare(b.name, undefined, {numeric: true}));
+  let k = 0;
+  for (const f of files) {
+    const m = f.name.match(/en_s(\d{1,2})(?!\d)/i) || f.name.match(/^s?(\d{1,2})\.\w+$/i);
+    let i = m ? +m[1] - 1 : -1;
+    if (!(i >= 0 && i < P.length)) { while (k < P.length && takes[P[k].item]) k++; i = k; }
+    if (i >= P.length) break;
+    try { takes[P[i].item] = await toWav(await f.arrayBuffer()); }
+    catch (e) { status(`Could not decode ${f.name}: ${e.message}`, true); return; }
+  }
+  calibPanel(); status(`${files.length} file(s) loaded.`);
+}
+async function calibrate(entries) {
+  const fd = new FormData();
+  for (const [item, data] of entries) { fd.append('files', new Blob([data], {type: 'audio/wav'}), item + '.wav'); fd.append('items', item); }
+  $('#go').disabled = true; status('Measuring your vowels…');
+  try {
+    const j = await post('/api/calibrate', fd);
+    cal = {profile: j.profile, means: j.means, sentences: j.sentences, wobble_sep: j.wobble_sep};
+    localStorage.setItem(KEY, JSON.stringify(cal));
+    showMine = true; dom = null;
+    practicePanel();
+    status(`Calibrated from ${j.profile.n} vowels. Your passage vowels are on the chart; untick “Show my passage vowels” to hide them.`);
+  } catch (e) { $('#go').disabled = false; status(e.message, true); }
+}
+
+// ---------------------------------------------------------------- practice panel
+function groups() {
+  const by = Object.fromEntries(S.words.map(w => [w.item, w])), used = new Set(), out = [];
+  for (const w of S.words) {
+    if (used.has(w.item)) continue;
+    const g = [w]; used.add(w.item);
+    const p = by[w.partner];
+    if (p && p.partner === w.item && !used.has(p.item)) { g.push(p); used.add(p.item); }
+    out.push(g);
+  }
+  const hvd = g => g.every(w => /^(h[a-z]*d|who'd)$/.test(w.word));
+  return [out.filter(g => !hvd(g)), out.filter(hvd)];
+}
+function practicePanel() {
+  mode = 'practice';
+  const [pairs, hvd] = groups();
+  word = word || pairs[0][0].item;
+  const w = S.byItem[word], p = S.byItem[w.partner], V = S.V;
+  const wob = cal.wobble_sep;
+  const chip = g => `<span class="pair">${g.map(x => `<button data-item="${x.item}" aria-pressed="${x.item === word}">${esc(x.word)}</button>`).join('')}</span>`;
+  $('#panel').innerHTML = `
+    <h2>2 · Practise a minimal pair</h2>
+    <p class="small muted">Calibrated from ${cal.profile.n} vowels in ${cal.sentences} sentence${cal.sentences === 1 ? '' : 's'}.
+    Reading the passage again would move the chart by about ±${wob.toFixed(2)} of the gap between neighbouring vowels${wob > 0.3 ? ' — record more sentences for a steadier chart' : ''}.
+    <button id="recal" class="link">Recalibrate</button></p>
+    <label class="small"><input type="checkbox" id="mine" ${showMine ? 'checked' : ''}> Show my passage vowels</label>
+    <div class="label">Minimal pairs</div><div class="words">${pairs.map(chip).join('')}</div>
+    <div class="label">h_d words</div><div class="words">${hvd.map(chip).join('')}</div>
+    <div class="label">Say</div>
+    <div class="prompt">${esc(w.text)}</div>
+    <p class="small muted" style="margin:0"><span class="swatch" style="background:${COL.own}"></span>target ${esc(w.vowel)} as in ${esc(V[w.vowel].words)}
+    &nbsp; <span class="swatch" style="background:${COL.par}"></span>partner ${esc(p.vowel)} as in ${esc(p.word)}</p>
+    <div class="row">
+      <button id="rec" class="primary">Record</button>
+      <label class="file small">Upload a take…<input id="up" type="file" accept="audio/*"></label>
+    </div>
+    <div id="status"></div>
+    <div id="result"></div>`;
+  document.querySelectorAll('.words button').forEach(b => b.onclick = () => { word = b.dataset.item; practicePanel(); });
+  $('#recal').onclick = () => { cur = 0; calibPanel(); };
+  $('#mine').onchange = e => { showMine = e.target.checked; draw(); };
+  $('#rec').onclick = e => toggleRecord(e.currentTarget, analyze);
+  $('#up').onchange = async e => { const f = e.target.files[0]; if (f) { try { analyze(await toWav(await f.arrayBuffer())); } catch (er) { status('Could not decode that file: ' + er.message, true); } } };
+  const h = hist[word]; if (h && h.length) result(h[h.length - 1]);
+  draw();
+}
+async function analyze(bytes) {
+  const item = word, fd = new FormData();
+  fd.append('file', new Blob([bytes], {type: 'audio/wav'}), 'take.wav');
+  fd.append('item', item); fd.append('profile', JSON.stringify(cal.profile));
+  status('Measuring…');
+  try {
+    const j = await post('/api/analyze', fd);
+    j.audio = bytes;
+    (hist[item] = hist[item] || []).push(j);
+    if (hist[item].length > 12) hist[item].shift();
+    if (item === word) { status(''); result(j); draw(); }
+  } catch (e) { status(e.message, true); }
+}
+function beyond(j) {  // outside the target's range but on the far side from the partner: an overshoot
+  const t = S.V[j.vowel].mean, q = S.V[j.partner_vowel].mean;
+  return Math.hypot(j.x - q[0], j.y - q[1]) > Math.hypot(t[0] - q[0], t[1] - q[1]);
+}
+function hint(j) {
+  const t = S.V[j.vowel].mean, dx = t[0] - j.x, dy = t[1] - j.y, out = [];
+  if (j.inside['50'] || (j.p_own >= 0.75 && (j.inside['95'] || beyond(j)))) return '';
+  if (dy < -0.3) out.push('raise your tongue a little (a closer vowel, jaw less open)');
+  if (dy > 0.3) out.push('open your jaw a little (a more open vowel)');
+  if (dx > 0.3) out.push('bring your tongue forward' + (ROUND.has(j.vowel) ? '' : ' and keep your lips spread'));
+  if (dx < -0.3) out.push(ROUND.has(j.vowel) ? 'round your lips more, or pull your tongue back' : 'pull your tongue back a little');
+  return out.length ? 'To move towards ' + j.vowel + ': ' + out.join('; ') + '.' : '';
+}
+function result(j) {
+  const own = j.p_own >= 0.5, near = j.nearest.map(n => `${esc(n.k)} ${pct(n.p)}`).join(' · ');
+  const range = j.inside['50'] ? `Inside the central half of native ${esc(j.vowel)}.`
+    : j.inside['95'] ? `Within the native range of ${esc(j.vowel)}, outside its central half.`
+    : j.p_own >= 0.75 && beyond(j) ? `Beyond the native range of ${esc(j.vowel)}, on the far side from ${esc(j.partner_vowel)}. Careful speech often goes further than the running speech these natives read.`
+    : `Outside the native range of ${esc(j.vowel)}.`;
+  const overlap = !j.inside_partner['95'] ? ''
+    : j.inside['95'] ? ` Also within the native range of ${esc(j.partner_vowel)}: natives overlap here.`
+    : ` It is within the native range of ${esc(j.partner_vowel)}.`;
+  const h = hist[word] || [], hn = hint(j);
+  $('#result').innerHTML = `
+    <div class="label">Result</div>
+    <div id="verdict">${own ? `Closer to ${esc(j.vowel)} (${esc(j.word)}) than to ${esc(j.partner_vowel)}`
+      : `Closer to ${esc(j.partner_vowel)} (${esc(j.partner_word)}) than to ${esc(j.vowel)}`}</div>
+    <div class="bar" role="img" aria-label="${esc(j.vowel)} ${pct(j.p_own)}, ${esc(j.partner_vowel)} ${pct(1 - j.p_own)}">
+      <div style="flex:${j.p_own};background:${COL.own}"></div><div style="flex:${1 - j.p_own};background:${COL.par}"></div></div>
+    <div class="barlab"><span>${esc(j.vowel)} ${pct(j.p_own)}</span><span>${esc(j.partner_vowel)} ${pct(1 - j.p_own)}</span></div>
+    <ul class="plain">
+      <li>${range}${overlap}</li>
+      ${hn ? `<li>${esc(hn)}</li>` : ''}
+      <li class="muted small">Nearest native vowels: ${near}</li>
+      <li class="muted small">F1 ${Math.round(j.formants_hz[0])} · F2 ${Math.round(j.formants_hz[1])} · F3 ${Math.round(j.formants_hz[2]) || '–'} Hz · vowel ${j.duration_ms} ms
+        · <button class="link" id="replay">play take</button></li>
+      ${j.warnings.map(w => `<li style="color:#b3261e">${esc(w)}</li>`).join('')}
+    </ul>
+    ${h.length > 1 ? `<div class="label">Takes of “${esc(j.word)}”, newest last</div><div class="hist">${h.map(t =>
+      `<span title="${esc(t.vowel)} ${pct(t.p_own)} vs ${esc(t.partner_vowel)}">${esc(t.vowel)} ${pct(t.p_own)}</span>`).join('')}</div>` : ''}`;
+  $('#replay').onclick = () => play(j.audio);
+}
+
+// ---------------------------------------------------------------- chart
+const W = 620, H = 540, M = {l: 46, r: 18, t: 14, b: 46};
+function ellipse(mu, cov, chi2, n = 72) {
+  const a = cov[0][0], b = cov[0][1], c = cov[1][1];
+  const tr = a + c, det = a * c - b * b, disc = Math.sqrt(Math.max(0, tr * tr / 4 - det));
+  const l1 = tr / 2 + disc, l2 = Math.max(tr / 2 - disc, 1e-9);
+  const th = Math.abs(b) < 1e-12 ? (a >= c ? 0 : Math.PI / 2) : Math.atan2(l1 - a, b);
+  const r1 = Math.sqrt(chi2 * l1), r2 = Math.sqrt(chi2 * l2), ct = Math.cos(th), st = Math.sin(th), pts = [];
+  for (let i = 0; i < n; i++) {
+    const t = 2 * Math.PI * i / n, u = r1 * Math.cos(t), v = r2 * Math.sin(t);
+    pts.push([mu[0] + u * ct - v * st, mu[1] + u * st + v * ct]);
+  }
+  return pts;
+}
+function domain(extra) {
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  const add = (x, y) => { if (!isFinite(x) || !isFinite(y)) return; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); };
+  for (const v of S.targets.vowels) for (const [x, y] of ellipse(v.mean, v.cov, 1.386, 24)) add(x, y);
+  x0 -= .45; x1 += .45; y0 -= .45; y1 += .45;
+  for (const [x, y] of extra) add(x + Math.sign(x) * .3, y + Math.sign(y) * .3);
+  const cap = v => Math.max(-4.5, Math.min(4.5, v));
+  return [cap(x0), cap(x1), cap(y0), cap(y1)];
+}
+function scales(d) {
+  const [x0, x1, y0, y1] = d, pw = W - M.l - M.r, ph = H - M.t - M.b;
+  const k = Math.min(pw / (x1 - x0), ph / (y1 - y0));
+  const ox = M.l + (pw - k * (x1 - x0)) / 2, oy = M.t + (ph - k * (y1 - y0)) / 2;
+  return {sx: x => ox + k * (x1 - x), sy: y => oy + k * (y - y0), k, box: [ox, oy, k * (x1 - x0), k * (y1 - y0)]};
+}
+function el(tag, attrs, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function tip(e, text) { el('title', {}, e, text); return e; }
+function draw() {
+  if (!S) return;
+  const svg = $('#chart'); svg.innerHTML = '';
+  const w = mode === 'practice' && word ? S.byItem[word] : null;
+  const own = w ? w.vowel : null, par = w ? S.byItem[w.partner].vowel : null;
+  const h = (w && hist[word]) || [];
+  const mine = showMine && cal ? cal.means : [];
+  const extra = [...h.map(t => [t.x, t.y]), ...mine.map(m => [m.x, m.y])];
+  const d = domain(extra);
+  if (!dom || d[0] < dom[0] || d[1] > dom[1] || d[2] < dom[2] || d[3] > dom[3]) dom = dom ? [Math.min(d[0], dom[0]), Math.max(d[1], dom[1]), Math.min(d[2], dom[2]), Math.max(d[3], dom[3])] : d;
+  const {sx, sy, box} = scales(dom);
+  const [bx, by, bw, bh] = box;
+  el('clipPath', {id: 'clip'}, svg).appendChild(el('rect', {x: bx, y: by, width: bw, height: bh}));
+  // grid at integer z
+  const g = el('g', {}, svg);
+  for (let v = Math.ceil(dom[0]); v <= dom[1]; v++) {
+    el('line', {x1: sx(v), x2: sx(v), y1: by, y2: by + bh, stroke: v === 0 ? COL.axis : COL.grid, 'stroke-width': 1}, g);
+    el('text', {x: sx(v), y: by + bh + 15, 'text-anchor': 'middle', 'font-size': 11, fill: COL.ink2}, g, (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v));
+  }
+  for (let v = Math.ceil(dom[2]); v <= dom[3]; v++) {
+    el('line', {x1: bx, x2: bx + bw, y1: sy(v), y2: sy(v), stroke: v === 0 ? COL.axis : COL.grid, 'stroke-width': 1}, g);
+    el('text', {x: bx - 7, y: sy(v) + 4, 'text-anchor': 'end', 'font-size': 11, fill: COL.ink2}, g, (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v));
+  }
+  el('text', {x: bx, y: by + bh + 34, 'font-size': 12, fill: COL.ink2}, g, '◀ front');
+  el('text', {x: bx + bw, y: by + bh + 34, 'font-size': 12, fill: COL.ink2, 'text-anchor': 'end'}, g, 'back ▶');
+  el('text', {x: bx + bw / 2, y: by + bh + 34, 'font-size': 12, fill: COL.ink2, 'text-anchor': 'middle'}, g, 'F2 (z)');
+  el('text', {x: 0, y: 0, 'font-size': 12, fill: COL.ink2, 'text-anchor': 'middle', transform: `translate(${bx - 32},${by + bh / 2}) rotate(-90)`}, g, '▲ close · F1 (z) · open ▼');
+  const pts = p => p.map(([x, y]) => `${sx(x).toFixed(1)},${sy(y).toFixed(1)}`).join(' ');
+  const plot = el('g', {'clip-path': 'url(#clip)'}, svg);
+  // other vowels first, then partner, then target
+  const order = S.targets.vowels.slice().sort((a, b) => (a.k === own) - (b.k === own) || (a.k === par) - (b.k === par));
+  for (const v of order) {
+    const role = v.k === own ? 'own' : v.k === par ? 'par' : 'mut';
+    const c = COL[role];
+    if (role !== 'mut') el('polygon', {points: pts(ellipse(v.mean, v.cov, 5.991)), fill: 'none', stroke: c, 'stroke-width': 1, 'stroke-dasharray': '4 3'}, plot);
+    tip(el('polygon', {points: pts(ellipse(v.mean, v.cov, 1.386)), fill: role === 'mut' ? 'none' : c + '1f', stroke: c, 'stroke-width': role === 'mut' ? 1 : 2}, plot),
+      `${v.k} as in ${v.words} · ${v.n} native tokens`);
+  }
+  // my passage vowels
+  for (const m of mine) {
+    const v = S.V[m.k];
+    el('line', {x1: sx(v.mean[0]), y1: sy(v.mean[1]), x2: sx(m.x), y2: sy(m.y), stroke: COL.ink2, 'stroke-width': 1, 'stroke-dasharray': '2 2'}, plot);
+    const q = 5, X = sx(m.x), Y = sy(m.y);
+    tip(el('polygon', {points: `${X},${Y - q} ${X + q},${Y} ${X},${Y + q} ${X - q},${Y}`, fill: '#fff', stroke: COL.ink, 'stroke-width': 1.5}, plot),
+      `Your ${m.k} in the passage (${m.n} token${m.n === 1 ? '' : 's'})`);
+    el('text', {x: X + 7, y: Y - 6, 'font-size': 12, fill: COL.ink, 'font-style': 'italic'}, plot, m.k);
+  }
+  // vowel labels
+  for (const v of S.targets.vowels) {
+    const role = v.k === own ? 'own' : v.k === par ? 'par' : 'mut';
+    const t = el('text', {x: sx(v.mean[0]), y: sy(v.mean[1]) + 5, 'text-anchor': 'middle', 'font-size': role === 'mut' ? 14 : 16,
+      'font-weight': role === 'mut' ? 400 : 700, fill: role === 'mut' ? COL.ink2 : COL.ink, stroke: '#fff', 'stroke-width': 3, 'paint-order': 'stroke'}, plot, v.k);
+    tip(t, `${v.k} as in ${v.words}`);
+  }
+  // takes: earlier ones faint, the newest with its 20-80% path
+  h.forEach((t, i) => {
+    const last = i === h.length - 1, X = sx(t.x), Y = sy(t.y);
+    if (last && t.path) {
+      const [a, , b] = t.path;
+      el('line', {x1: sx(a[0]), y1: sy(a[1]), x2: sx(b[0]), y2: sy(b[1]), stroke: COL.ink, 'stroke-width': 2, 'stroke-linecap': 'round', 'marker-end': 'url(#arrow)'}, plot);
+    }
+    tip(el('circle', {cx: X, cy: Y, r: last ? 7 : 5, fill: last ? COL.ink : '#19191955', stroke: '#fff', 'stroke-width': 2}, plot),
+      `Take ${i + 1}: ${t.vowel} ${pct(t.p_own)} vs ${t.partner_vowel} ${pct(1 - t.p_own)} · F1 ${Math.round(t.formants_hz[0])} Hz, F2 ${Math.round(t.formants_hz[1])} Hz`);
+  });
+  const defs = el('defs', {}, svg);
+  const mk = el('marker', {id: 'arrow', viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 5, markerHeight: 5, orient: 'auto-start-reverse'}, defs);
+  el('path', {d: 'M0,0 L10,5 L0,10 z', fill: COL.ink}, mk);
+  legend(own, par, h.length, mine.length);
+}
+function legend(own, par, nTakes, nMine) {
+  const ring = (c, dash) => `<svg width="22" height="14" aria-hidden="true"><ellipse cx="11" cy="7" rx="9" ry="5" fill="${c === COL.mut ? 'none' : c + '1f'}" stroke="${c}" stroke-width="${c === COL.mut ? 1 : 2}" ${dash ? 'stroke-dasharray="3 2"' : ''}/></svg>`;
+  const dot = (c, r) => `<svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="${r}" fill="${c}" stroke="#fff" stroke-width="1.5"/></svg>`;
+  const items = [];
+  if (own) items.push(`<span>${ring(COL.own)}target ${esc(own)}</span>`, `<span>${ring(COL.par)}partner ${esc(par)}</span>`);
+  items.push(`<span>${ring(COL.mut)}${own ? 'other ' : ''}native vowels (half their tokens inside${own ? '; dashed: 95%' : ''})</span>`);
+  if (nTakes) items.push(`<span>${dot(COL.ink, 6)}your take</span>`);
+  if (nTakes > 1) items.push(`<span>${dot('#19191955', 5)}earlier takes</span>`);
+  if (nMine) items.push(`<span><svg width="14" height="14" aria-hidden="true"><polygon points="7,2 12,7 7,12 2,7" fill="#fff" stroke="${COL.ink}" stroke-width="1.5"/></svg>your passage vowels</span>`);
+  $('#legend').innerHTML = items.join('');
+}
+
+// ---------------------------------------------------------------- start
+(async () => {
+  try {
+    const r = await fetch('/api/setup'); S = await r.json();
+    S.byItem = Object.fromEntries(S.words.map(w => [w.item, w]));
+    S.V = Object.fromEntries(S.targets.vowels.map(v => [v.k, v]));
+    if (cal && cal.profile && cal.profile.version === 1) practicePanel(); else calibPanel();
+  } catch (e) {
+    $('#panel').innerHTML = '<p>Could not reach the analysis server. Start it with <code>uv run pm tutor serve</code>.</p>';
+  }
+})();
+window.addEventListener('beforeunload', e => { if (mode === 'calib' && Object.keys(takes).length) { e.preventDefault(); e.returnValue = ''; } });
+</script>
+</body>
+</html>
