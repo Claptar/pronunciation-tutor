@@ -6,14 +6,14 @@
 <title>Vowel practice</title>
 <style>
 :root{color-scheme:light;--ink:#191919;--ink2:#666;--grid:#ececea;--axis:#c2c2c2;--surf:#fff;--bg:#f6f6f4;--line:#e2e2de;
-  --own:#257de0;--par:#f47230;--mut:#b4b4b4}
+  --own:#257de0;--par:#f47230;--ru:#00b894;--mut:#b4b4b4}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,"Segoe UI",Roboto,sans-serif}
 header{max-width:1140px;margin:0 auto;padding:22px 24px 6px}
 h1{font-size:22px;line-height:1.2;margin:0}
 h2{font-size:17px;margin:0 0 6px}
-header p{margin:6px 0 0;color:var(--ink2);max-width:76ch}
-main{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(330px,1fr);gap:18px;max-width:1140px;margin:0 auto;padding:12px 24px 36px;align-items:start}
+header p{margin:6px 0 0;color:var(--ink2);max-width:80ch}
+main{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(340px,1fr);gap:18px;max-width:1140px;margin:0 auto;padding:12px 24px 36px;align-items:start}
 @media (max-width:880px){main{grid-template-columns:1fr}}
 .card{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
 .muted{color:var(--ink2)}
@@ -34,16 +34,22 @@ button.link{border:0;min-height:0;padding:0;background:none;color:var(--own);tex
 #chart{width:100%;height:auto;display:block;touch-action:manipulation}
 #chartnote{margin:6px 0 0}
 .prompt{font-size:26px;font-weight:700;line-height:1.25;margin:8px 0 2px}
-.sentences{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0}
-.sentences button{min-height:30px;min-width:34px;padding:0 6px;font-size:13px;border-radius:7px}
-.sentences button.done{background:#eef4fc;border-color:#bcd5f4}
-.sentences button.cur{border-color:var(--ink);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0}
+.chips button{min-height:30px;min-width:34px;padding:0 6px;font-size:13px;border-radius:7px}
+.chips button.done{background:#eef4fc;border-color:#bcd5f4}
+.chips button.cur{border-color:var(--ink);font-weight:700}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:9px;overflow:hidden;margin:4px 0}
+.seg button{border:0;border-radius:0;min-height:34px;padding:0 12px;font-size:14px}
+.seg button+button{border-left:1.5px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
 .words{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
 .pair{display:inline-flex;border:1.5px solid var(--line);border-radius:9px;overflow:hidden}
 .pair button{border:0;border-radius:0;min-height:34px;padding:0 11px}
 .pair button+button{border-left:1.5px solid var(--line)}
 .pair button[aria-pressed=true]{background:var(--ink);color:#fff}
 .label{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink2);margin:12px 0 2px}
+.box{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;background:#fafaf8}
+.box p{margin:2px 0}
 #verdict{font-size:20px;font-weight:700;line-height:1.25;margin:4px 0 8px}
 .bar{display:flex;gap:2px;height:14px;margin:4px 0 2px}
 .bar div{border-radius:3px;min-width:3px}
@@ -55,57 +61,102 @@ ul.plain li{margin:2px 0}
 #status.err{color:#b3261e}
 .hist{display:flex;flex-wrap:wrap;gap:4px;font-size:12px}
 .hist span{border:1px solid var(--line);border-radius:6px;padding:1px 6px}
-details summary{cursor:pointer;color:var(--ink2);font-size:13px}
+label.check{display:inline-flex;gap:6px;align-items:center;margin-right:14px}
+.hear{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.hear button{min-height:34px;padding:0 11px;font-size:14px}
+#chart .hit{cursor:crosshair}
+#chart .btn{cursor:pointer}
+#chart .btn:focus-visible{outline:2px solid var(--own)}
+#mouthwrap{display:none;gap:14px;align-items:flex-start;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+#mouthwrap.on{display:flex}
+@media (max-width:560px){#mouthwrap.on{flex-direction:column}}
+#mouth{width:100%;max-width:250px;flex:none;display:block}
+#mouth .wall{fill:none;stroke:#9a9a96;stroke-width:3;stroke-linecap:round}
+#mouth .tooth{fill:#fff;stroke:#9a9a96;stroke-width:1}
+#mouth .lip{fill:#f4c0d1;stroke:#993556;stroke-width:1}
+#mouth .ml{font-size:12px;fill:var(--ink2)}
+#mouthtext p{margin:0 0 6px}
+#mouthtext .key{display:flex;flex-direction:column;gap:3px;margin:0 0 8px}
+#mouthtext .key span{display:inline-flex;align-items:center;gap:6px}
 footer{max-width:1140px;margin:0 auto;padding:0 24px 30px;color:var(--ink2);font-size:13px}
-footer p{max-width:90ch;margin:4px 0}
+footer p{max-width:96ch;margin:4px 0}
 </style>
 </head>
 <body>
 <header>
   <h1>Where does your vowel land?</h1>
   <p>Each ellipse holds half of the native speakers' tokens of a Southern British vowel. The chart is calibrated to your
-  own voice from a short passage, so a dot on it means the same thing for you as for them.</p>
+  voice, preferably from your Russian, so your English is not used to judge itself. Click the chart to hear any point
+  in your own voice; click a vowel's symbol to hear a native speaker.</p>
 </header>
 <main>
   <section class="card" aria-label="Vowel chart">
     <div id="legend"></div>
     <svg id="chart" viewBox="0 0 620 540" role="img" aria-label="Vowel chart"></svg>
     <p id="chartnote" class="small muted">Left is front, right is back; top is close (tongue high), bottom is open.
-    Axes are z-scores of log F2 and log F1 over your passage. A short line on your dot runs from 20% to 80% of the vowel.</p>
+    Axes are z-scores of log F2 and log F1 on the native English scale. A short line on your dot runs from 20% to 80%
+    of the vowel.</p>
+    <div id="mouthwrap">
+      <svg id="mouth" viewBox="16 0 270 305" role="img" aria-label="Side view of the mouth: the tongue for the target vowel and for your take"></svg>
+      <div id="mouthtext" class="small"></div>
+    </div>
   </section>
   <section class="card" id="panel" aria-live="polite">
     <p class="muted">Loading…</p>
   </section>
 </main>
 <footer>
-  <p>How far to trust it: in native running speech this chart puts a vowel closer to itself than to its minimal-pair
-  partner 82% of the time; when one vowel was spliced in place of the other, it followed the swap 84% of the time.
-  It has not yet been checked against a listener on learner speech. Nothing is stored on the server; the calibration
-  stays in this browser.</p>
+  <p>How far to trust it. The pair verdict uses F1, F2, F3 and how the vowel glides: on native speakers left out of
+  the targets it is right 84% of the time (82% from the chart's F1 and F2 alone), and the right vowel is among the
+  three "sounds most like" 87% of the time. When one vowel was spliced in place of the other, the formants followed the
+  swap 84% of the time. Length is checked as the difference between your two words of a pair, because the vowels of
+  "Say ___ again." are not comparable with the running speech the natives read. A moved take lands within half a vowel
+  gap of the point it was asked for 80% of the time, measured by the same tracker; how natural it sounds is untested.
+  The mouth view is a drawing placed from the chart, not a measurement.
+  The Russian calibration assumes the Russian speakers (Common Voice, 20 women, 20 men) and the English ones (VCTK, 9
+  women, 7 men) have the same average voice; no one in the data speaks both, so that step is untested. Nothing here
+  has yet been checked against a listener on learner speech. Nothing is stored on the server; the calibration stays in
+  this browser.</p>
 </footer>
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
 const NS = 'http://www.w3.org/2000/svg';
-const KEY = 'pm.tutor.calibration.v1';
-const MIN_SENTENCES = 8;
+const KEY = 'pm.tutor.calibration.v2';
+const MIN = {ru: 4, en: 8};       // takes needed to calibrate from each language
 const ROUND = new Set(['ɒ', 'ɔː', 'ʊ', 'uː']);
-const COL = {own: '#257de0', par: '#f47230', mut: '#b4b4b4', ink: '#191919', ink2: '#666666', grid: '#ececea', axis: '#c2c2c2'};
+const COL = {own: '#257de0', par: '#f47230', ru: '#00b894', mut: '#b4b4b4', ink: '#191919', ink2: '#666666', grid: '#ececea', axis: '#c2c2c2'};
+const LANG = {ru: 'Russian', en: 'English passage'};
 
-let S = null;                 // /api/setup
-let cal = load();             // {profile, means, sentences, wobble_sep}
-let takes = {};               // passage item -> WAV bytes
-let cur = 0;                  // passage sentence index
-let word = null;              // practice item
-const hist = {};              // practice item -> results
-let showMine = false;
+let S = null;                     // /api/setup
+let cal = load();                 // /api/calibrate result
+let frame = null;                 // 'ru' | 'en': the chart's calibration
+let takes = {};                   // calibration item -> WAV bytes
+let lang = 'ru';                  // the list shown while calibrating
+const cur = {ru: 0, en: 0};
+let word = null;                  // practice item
+const hist = {};                  // practice item -> analyze results
+let showMine = false, showRu = false;
 let mode = 'calib';
-let dom = null;               // chart domain
+let dom = null;
+let sel = null;                   // the take a chart click moves: index into hist[word] (null: the newest)
+let probe = null;                 // the last chart click: {x, y, kind: 'move' | 'synth', landed}
+let busy = false;                 // a sound request is on its way
+const turn = {};                  // vowel -> which native voice plays next
+// Textbook tongue and lip settings of the 11 vowels (the first version of the page): b backness, h openness, r rounding.
+// The mouth view places a chart point between them; it is a drawing, not a measurement.
+const TONGUE = {'iː': {b: .06, h: .07, r: 0}, 'ɪ': {b: .1, h: .2, r: 0}, 'e': {b: .04, h: .64, r: 0}, 'æ': {b: .05, h: .97, r: 0},
+  'ʌ': {b: .62, h: .76, r: 0}, 'ɑː': {b: .9, h: .9, r: 0}, 'ɒ': {b: 1, h: .6, r: .6}, 'ɔː': {b: .97, h: .32, r: .9},
+  'ʊ': {b: .62, h: .22, r: .45}, 'uː': {b: .42, h: .05, r: .7}, 'ɜː': {b: .6, h: .45, r: 0}};
 
 function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c])); }
 function pct(p) { return Math.round(100 * p) + '%'; }
 function status(msg, err = false) { const el = $('#status'); if (!el) return; el.textContent = msg; el.className = err ? 'err' : ''; }
+function items(g) { return g === 'ru' ? S.ru : S.passage; }
+function count(g) { return items(g).filter(p => takes[p.item]).length; }
+function prof() { return cal && cal.profiles[frame]; }
+function toChart(L, p) { return [(L[1] - p.mu[1]) / p.sd[1], (L[0] - p.mu[0]) / p.sd[0]]; }
 
 // ---------------------------------------------------------------- audio
 const rec = {stream: null, mr: null, chunks: [], ac: null};
@@ -146,78 +197,210 @@ function play(bytes) {
   playing = URL.createObjectURL(new Blob([bytes], {type: 'audio/wav'})); new Audio(playing).play();
 }
 async function post(url, fd) {
-  const r = await fetch(url, {method: 'POST', body: fd});
+  let r;
+  try { r = await fetch(url, {method: 'POST', body: fd}); }
+  catch {
+    throw new Error('Could not reach the analysis server. Start it with “uv run pm tutor serve”, then press the ' +
+      'button again: your recordings stay on this page as long as you do not reload it.');
+  }
   let j = null; try { j = await r.json(); } catch {}
   if (!r.ok) throw new Error((j && (typeof j.detail === 'string' ? j.detail : JSON.stringify(j.detail))) || r.statusText);
   return j;
+}
+async function postAudio(url, fd) {  // -> {bytes, info}: a WAV reply with its X-Move header
+  let r;
+  try { r = await fetch(url, {method: 'POST', body: fd}); }
+  catch { throw new Error('Could not reach the analysis server. Start it with “uv run pm tutor serve”.'); }
+  if (!r.ok) { let j = null; try { j = await r.json(); } catch {} throw new Error((j && j.detail) || r.statusText); }
+  let info = {}; try { info = JSON.parse(r.headers.get('X-Move') || '{}'); } catch {}
+  return {bytes: new Uint8Array(await r.arrayBuffer()), info};
+}
+
+// ---------------------------------------------------------------- hearing a point on the chart
+function gaps(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1]) / S.sep; }
+function selected() { const h = hist[word] || []; return h.length ? h[sel == null || sel >= h.length ? h.length - 1 : sel] : null; }
+async function hearMoved(t, xy, stretch = 1, what = 'this point') {
+  if (busy) return; busy = true;
+  const fd = new FormData();
+  fd.append('file', new Blob([t.audio], {type: 'audio/wav'}), 'take.wav');
+  fd.append('t0', t.span[0]); fd.append('t1', t.span[1]);
+  fd.append('profiles', JSON.stringify(cal.profiles)); fd.append('frame', frame);
+  fd.append('x', xy[0]); fd.append('y', xy[1]); fd.append('stretch', stretch);
+  status('Moving the vowel of your take…');
+  try {
+    const {bytes, info} = await postAudio('/api/move', fd);
+    play(bytes);
+    probe = {x: xy[0], y: xy[1], kind: 'move', landed: info.landed, take: t};
+    const off = info.landed ? gaps(info.landed, xy) : null;
+    const len = info.stretch && Math.abs(info.stretch - 1) > 0.02 ? `, the vowel ${info.stretch > 1 ? 'lengthened' : 'shortened'} ×${info.stretch.toFixed(2)}` : '';
+    status(`Your “${t.word}” with its vowel moved to ${what} (F1 ×${info.f1_factor.toFixed(2)}, F2 ×${info.f2_factor.toFixed(2)}${len}). ` +
+      (off == null ? '' : off < 0.35 ? 'Measured again, it landed close to the point.' :
+        `Measured again, it landed ${off.toFixed(2)} vowel gaps from the point (the small square): large moves are not reached exactly.`));
+    draw();
+  } catch (e) { status(e.message, true); }
+  busy = false;
+}
+async function hearSynth(xy) {
+  if (busy) return; busy = true;
+  const fd = new FormData();
+  fd.append('profiles', JSON.stringify(cal.profiles)); fd.append('frame', frame); fd.append('x', xy[0]); fd.append('y', xy[1]);
+  try {
+    const {bytes, info} = await postAudio('/api/synth', fd);
+    play(bytes);
+    probe = {x: xy[0], y: xy[1], kind: 'synth'};
+    const pitch = info.f0_measured ? `at your pitch (${info.f0} Hz)`
+      : `at ${info.f0} Hz, a typical pitch for a voice like yours (recalibrate to measure your own)`;
+    status(`A synthetic vowel at this point, ${pitch}: F1 ${info.formants_hz[0]} Hz, F2 ${info.formants_hz[1]} Hz. ` +
+      'Record a take to hear your own voice moved here instead.');
+    draw();
+  } catch (e) { status(e.message, true); }
+  busy = false;
+}
+function hearNative(k) {
+  const ex = S.examples && S.examples[k];
+  if (!ex || !ex.length) {
+    status(S.examples ? `No native example of ${k} was found.` : 'Native examples are not built yet: run “uv run pm tutor examples” once, then reload the page.', true);
+    return;
+  }
+  const p = prof(), first = p && p.ceiling_hz >= 5500 ? 'F' : 'M';  // start with the voice nearer the learner's
+  const order = ex.slice().sort((a, b) => (a.g !== first) - (b.g !== first));
+  const e = order[(turn[k] = ((turn[k] ?? -1) + 1)) % order.length];
+  new Audio(`/api/example/${S.targets.vowels.findIndex(v => v.k === k)}/${e.g}`).play();
+  status(`Native ${k}: “${e.word}”, said by a ${e.g === 'F' ? 'woman' : 'man'} from Southern England (VCTK corpus).` +
+    (order.length > 1 ? ` Click ${k} again for a ${e.g === 'F' ? 'man' : 'woman'}.` : ''));
+}
+function onChartClick(ev) {
+  if (mode !== 'practice' || !S) return;
+  const v = ev.target.closest('[data-vowel]'), tk = ev.target.closest('[data-take]');
+  if (v) { hearNative(v.dataset.vowel); return; }
+  if (tk) { sel = +tk.dataset.take; const t = selected(); play(t.audio); status(`Take ${sel + 1} selected: chart clicks now move this take.`); draw(); return; }
+  if (!ev.target.closest('.hit')) return;
+  const svg = $('#chart'), pt = svg.createSVGPoint();
+  pt.x = ev.clientX; pt.y = ev.clientY;
+  const q = pt.matrixTransform(svg.getScreenCTM().inverse()), xy = [inv.x(q.x), inv.y(q.y)];
+  const t = selected();
+  if (t) hearMoved(t, xy); else hearSynth(xy);
+}
+
+// ---------------------------------------------------------------- download: the takes as one zip (stored, no compression)
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b) { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function zip(files) {  // [[name, Uint8Array]]
+  const enc = new TextEncoder(), local = [], central = [];
+  let off = 0;
+  for (const [name, data] of files) {
+    const nb = enc.encode(name), crc = crc32(data), h = new DataView(new ArrayBuffer(30)), c = new DataView(new ArrayBuffer(46));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(12, 33, true);
+    h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, nb.length, true);
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(14, 33, true);
+    c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, nb.length, true); c.setUint32(42, off, true);
+    local.push(h, nb, data); central.push(c, nb);
+    off += 30 + nb.length + data.length;
+  }
+  const size = central.reduce((n, p) => n + p.byteLength, 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, size, true); e.setUint32(16, off, true);
+  return new Blob([...local, ...central, e], {type: 'application/zip'});
+}
+function recordings() {
+  const files = [], list = [], all = [...S.ru, ...S.passage];
+  for (const p of all) if (takes[p.item]) { files.push([p.item + '.wav', takes[p.item]]); list.push({file: p.item + '.wav', item: p.item, text: p.text}); }
+  for (const [item, h] of Object.entries(hist)) h.forEach((t, i) => {
+    const f = `${item}_${i + 1}.wav`;
+    files.push([f, t.audio]);
+    list.push({file: f, item, text: S.byItem[item].text, result: Object.fromEntries(Object.entries(t).filter(([k]) => k !== 'audio'))});
+  });
+  return {files, list};
+}
+function download() {
+  const {files, list} = recordings();
+  if (!files.length) return;
+  const manifest = {saved: new Date().toISOString(), page: 'pm tutor', calibration: cal, takes: list};
+  files.push(['manifest.json', new TextEncoder().encode(JSON.stringify(manifest, null, 1))]);
+  const a = document.createElement('a'), url = URL.createObjectURL(zip(files));
+  a.href = url; a.download = `tutor-recordings-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.zip`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  status(`Saved ${files.length - 1} recordings. They stay on this computer unless you share them.`);
 }
 
 // ---------------------------------------------------------------- calibration panel
 function calibPanel() {
   mode = 'calib';
-  const P = S.passage, n = Object.keys(takes).length, it = P[cur];
+  const P = items(lang), i = Math.min(cur[lang], P.length - 1), it = P[i];
+  const nru = count('ru'), nen = count('en'), ready = nru >= MIN.ru || nen >= MIN.en;
+  const lists = S.ru.filter(p => p.item.startsWith('ru_w')).length;
+  const about = lang === 'ru'
+    ? `Your Russian is native, so it tells the chart where your voice sits without your English accent. Read each
+       line at your normal speed. The ${lists / 2} word lists come twice, then ${S.ru.length - lists} sentences: about
+       two minutes. At least ${MIN.ru} takes are needed; all ${S.ru.length} give the steadiest chart.`
+    : `Optional. With the passage as well, the page can show what an English-only calibration would hide: how your
+       English vowels as a whole sit against what your Russian voice predicts. All ${S.passage.length} sentences take
+       about three minutes; at least ${MIN.en} are needed.`;
   $('#panel').innerHTML = `
     <h2>1 · Calibrate to your voice</h2>
-    <p class="muted small">Read the passage aloud one sentence at a time, at your normal speed, about 30 cm from the
-    microphone. The chart then measures your vowels against your own voice. All ${P.length} sentences take about three
-    minutes and give the steadiest chart; at least ${MIN_SENTENCES} are needed.</p>
-    <div class="label">Sentence ${cur + 1} of ${P.length}${takes[it.item] ? ' · recorded' : ''}</div>
-    <div class="prompt">${esc(it.text)}</div>
+    <div class="seg" role="group" aria-label="Language">
+      ${['ru', 'en'].map(g => `<button data-lang="${g}" aria-pressed="${g === lang}">${LANG[g]} · ${count(g)}/${items(g).length}</button>`).join('')}
+    </div>
+    <p class="muted small">${about}</p>
+    <div class="label">${lang === 'ru' ? 'Take' : 'Sentence'} ${i + 1} of ${P.length}${takes[it.item] ? ' · recorded' : ''}</div>
+    <div class="prompt" lang="${lang === 'ru' ? 'ru' : 'en'}">${esc(it.text)}</div>
     <div class="row">
       <button id="rec" class="primary">Record</button>
       <button id="play" ${takes[it.item] ? '' : 'disabled'}>Play</button>
-      <button id="back" ${cur ? '' : 'disabled'}>◀ Back</button>
-      <button id="next" ${cur < P.length - 1 ? '' : 'disabled'}>Next ▶</button>
+      <button id="back" ${i ? '' : 'disabled'}>◀ Back</button>
+      <button id="next" ${i < P.length - 1 ? '' : 'disabled'}>Next ▶</button>
     </div>
-    <div class="sentences" aria-label="Sentences">${P.map((p, i) =>
-      `<button data-i="${i}" class="${takes[p.item] ? 'done' : ''} ${i === cur ? 'cur' : ''}" aria-label="Sentence ${i + 1}${takes[p.item] ? ', recorded' : ''}">${i + 1}</button>`).join('')}</div>
+    <div class="chips" aria-label="Takes">${P.map((p, j) =>
+      `<button data-i="${j}" class="${takes[p.item] ? 'done' : ''} ${j === i ? 'cur' : ''}" aria-label="${j + 1}${takes[p.item] ? ', recorded' : ''}">${j + 1}</button>`).join('')}</div>
     <div class="row">
-      <button id="go" class="primary" ${n >= MIN_SENTENCES ? '' : 'disabled'}>Calibrate with ${n} sentence${n === 1 ? '' : 's'}</button>
+      <button id="go" class="primary" ${ready ? '' : 'disabled'}>Calibrate${nru || nen ? ` (Russian ${nru}, English ${nen})` : ''}</button>
       <label class="file small">Upload recordings…<input id="up" type="file" accept="audio/*" multiple></label>
+      ${Object.keys(takes).length ? '<button id="dl">Download my recordings</button>' : ''}
       ${cal ? '<button id="cancel" class="link">Keep my calibration</button>' : ''}
     </div>
-    <p class="small muted">Uploaded files are matched to sentences by a number in their name (en_s03.wav is sentence 3),
-    otherwise in name order.</p>
+    <p class="small muted">Uploaded files are matched by an item id in their name (ru_w3, ru_p2, en_s05), otherwise
+    in order to the list shown.</p>
     <div id="status"></div>`;
+  document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { lang = b.dataset.lang; calibPanel(); });
   $('#rec').onclick = e => toggleRecord(e.currentTarget, bytes => {
     takes[it.item] = bytes;
-    if (cur < P.length - 1) cur++;
-    calibPanel(); status(`Saved sentence ${P.indexOf(it) + 1}.`);
+    if (i < P.length - 1) cur[lang] = i + 1;
+    calibPanel(); status(`Saved ${lang === 'ru' ? 'take' : 'sentence'} ${i + 1}.`);
   });
   $('#play').onclick = () => play(takes[it.item]);
-  $('#back').onclick = () => { cur--; calibPanel(); };
-  $('#next').onclick = () => { cur++; calibPanel(); };
-  document.querySelectorAll('.sentences button').forEach(b => b.onclick = () => { cur = +b.dataset.i; calibPanel(); });
-  $('#go').onclick = () => calibrate(P.filter(p => takes[p.item]).map(p => [p.item, takes[p.item]]));
+  $('#back').onclick = () => { cur[lang] = i - 1; calibPanel(); };
+  $('#next').onclick = () => { cur[lang] = i + 1; calibPanel(); };
+  document.querySelectorAll('.chips button').forEach(b => b.onclick = () => { cur[lang] = +b.dataset.i; calibPanel(); });
+  $('#go').onclick = () => calibrate([...S.ru, ...S.passage].filter(p => takes[p.item]).map(p => [p.item, takes[p.item]]));
   $('#up').onchange = e => upload([...e.target.files]);
   if ($('#cancel')) $('#cancel').onclick = practicePanel;
+  if ($('#dl')) $('#dl').onclick = download;
   draw();
 }
 async function upload(files) {
-  const P = S.passage;
+  const all = Object.fromEntries([...S.ru, ...S.passage].map(p => [p.item, p]));
   files.sort((a, b) => a.name.localeCompare(b.name, undefined, {numeric: true}));
-  let k = 0;
+  const P = items(lang);
+  let k = 0, n = 0;
   for (const f of files) {
-    const m = f.name.match(/en_s(\d{1,2})(?!\d)/i) || f.name.match(/^s?(\d{1,2})\.\w+$/i);
-    let i = m ? +m[1] - 1 : -1;
-    if (!(i >= 0 && i < P.length)) { while (k < P.length && takes[P[k].item]) k++; i = k; }
-    if (i >= P.length) break;
-    try { takes[P[i].item] = await toWav(await f.arrayBuffer()); }
+    const m = f.name.match(/(ru_w\d{1,2}|ru_p\d|en_s\d{2})(?!\d)/i);
+    let id = m && all[m[1].toLowerCase()] ? m[1].toLowerCase() : null;
+    if (!id) { while (k < P.length && takes[P[k].item]) k++; if (k >= P.length) break; id = P[k].item; }
+    try { takes[id] = await toWav(await f.arrayBuffer()); n++; }
     catch (e) { status(`Could not decode ${f.name}: ${e.message}`, true); return; }
   }
-  calibPanel(); status(`${files.length} file(s) loaded.`);
+  calibPanel(); status(`${n} file(s) loaded.`);
 }
 async function calibrate(entries) {
   const fd = new FormData();
   for (const [item, data] of entries) { fd.append('files', new Blob([data], {type: 'audio/wav'}), item + '.wav'); fd.append('items', item); }
   $('#go').disabled = true; status('Measuring your vowels…');
   try {
-    const j = await post('/api/calibrate', fd);
-    cal = {profile: j.profile, means: j.means, sentences: j.sentences, wobble_sep: j.wobble_sep};
+    cal = await post('/api/calibrate', fd);
     localStorage.setItem(KEY, JSON.stringify(cal));
-    showMine = true; dom = null;
+    frame = cal.profiles.ru ? 'ru' : 'en';
+    showMine = true; showRu = !!cal.profiles.ru; dom = null;
     practicePanel();
-    status(`Calibrated from ${j.profile.n} vowels. Your passage vowels are on the chart; untick “Show my passage vowels” to hide them.`);
   } catch (e) { $('#go').disabled = false; status(e.message, true); }
 }
 
@@ -234,19 +417,53 @@ function groups() {
   const hvd = g => g.every(w => /^(h[a-z]*d|who'd)$/.test(w.word));
   return [out.filter(g => !hvd(g)), out.filter(hvd)];
 }
+function compareBox() {
+  const c = cal.compare; if (!c) return '';
+  const sep = S.sep, f = v => Math.abs(v / sep).toFixed(2);
+  const pos = (o, a, b, axis) => {
+    const [lo, hi] = [o.lo, o.hi];
+    if (lo > 0) return `${f(o.est)} ${a} <span class="muted">(90%: ${f(lo)} to ${f(hi)})</span>`;
+    if (hi < 0) return `${f(o.est)} ${b} <span class="muted">(90%: ${f(hi)} to ${f(lo)})</span>`;
+    return `no clear shift ${axis} <span class="muted">(90%: from ${f(lo)} ${b} to ${f(hi)} ${a})</span>`;
+  };
+  const spr = (o, axis) => {
+    const ci = `<span class="muted">(90%: ${pct(o.lo)} to ${pct(o.hi)})</span>`;
+    if (o.lo > 1) return `${axis} wider than natives', ${pct(o.est)} ${ci}`;
+    if (o.hi < 1) return `${axis} narrower than natives', ${pct(o.est)} ${ci}`;
+    return `${axis} about the natives' ${ci}`;
+  };
+  return `<div class="box small">
+    <p><b>Your English as a whole, against what your Russian voice predicts</b></p>
+    <p>Position, in gaps between neighbouring vowels: ${pos(c.shift_x, 'further front', 'further back', 'front–back')};
+       ${pos(c.shift_y, 'more open', 'closer', 'in height')}.</p>
+    <p>Spread: ${spr(c.spread_x, 'front–back')}; ${spr(c.spread_y, 'height')}.</p>
+    <p class="muted">The Russian calibration shows this in every dot; the English one hides it.</p></div>`;
+}
 function practicePanel() {
   mode = 'practice';
+  frame = cal.profiles[frame] ? frame : (cal.profiles.ru ? 'ru' : 'en');
   const [pairs, hvd] = groups();
   word = word || pairs[0][0].item;
-  const w = S.byItem[word], p = S.byItem[w.partner], V = S.V;
-  const wob = cal.wobble_sep;
+  const w = S.byItem[word], p = S.byItem[w.partner], V = S.V, both = cal.profiles.ru && cal.profiles.en;
+  const wob = cal.wobble[frame], n = cal.tokens[frame];
+  const note = frame === 'ru'
+    ? `From ${n} Russian vowels, through the Russian–English bridge. Reading the Russian again would move the chart by
+       about ±${wob.toFixed(2)} of the gap between neighbouring vowels; the bridge adds about ±${(cal.bridge_sep || 0).toFixed(2)}.`
+    : `From ${n} vowels in your English passage. Reading it again would move the chart by about ±${wob.toFixed(2)} of the
+       gap between neighbouring vowels. This calibration uses your English's own average and spread, so a shift of
+       your whole English system is hidden.`;
   const chip = g => `<span class="pair">${g.map(x => `<button data-item="${x.item}" aria-pressed="${x.item === word}">${esc(x.word)}</button>`).join('')}</span>`;
   $('#panel').innerHTML = `
     <h2>2 · Practise a minimal pair</h2>
-    <p class="small muted">Calibrated from ${cal.profile.n} vowels in ${cal.sentences} sentence${cal.sentences === 1 ? '' : 's'}.
-    Reading the passage again would move the chart by about ±${wob.toFixed(2)} of the gap between neighbouring vowels${wob > 0.3 ? ' — record more sentences for a steadier chart' : ''}.
-    <button id="recal" class="link">Recalibrate</button></p>
-    <label class="small"><input type="checkbox" id="mine" ${showMine ? 'checked' : ''}> Show my passage vowels</label>
+    <div class="label">Chart calibrated from</div>
+    ${both ? `<div class="seg" role="group" aria-label="Calibration">${['ru', 'en'].map(g =>
+      `<button data-frame="${g}" aria-pressed="${g === frame}">your ${g === 'ru' ? 'Russian' : 'English passage'}</button>`).join('')}</div>`
+      : `<p style="margin:2px 0"><b>your ${frame === 'ru' ? 'Russian' : 'English passage'}</b></p>`}
+    <p class="small muted">${note}${wob > 0.3 ? ' Record more for a steadier chart.' : ''}
+      <button id="recal" class="link">${both ? 'Recalibrate' : 'Recalibrate or add the ' + (frame === 'ru' ? 'English passage' : 'Russian')}</button></p>
+    ${compareBox()}
+    <div class="small"><label class="check"><input type="checkbox" id="mine" ${showMine ? 'checked' : ''}> My calibration vowels</label>
+      <label class="check"><input type="checkbox" id="ruv" ${showRu ? 'checked' : ''}> Russian native vowels</label></div>
     <div class="label">Minimal pairs</div><div class="words">${pairs.map(chip).join('')}</div>
     <div class="label">h_d words</div><div class="words">${hvd.map(chip).join('')}</div>
     <div class="label">Say</div>
@@ -256,71 +473,127 @@ function practicePanel() {
     <div class="row">
       <button id="rec" class="primary">Record</button>
       <label class="file small">Upload a take…<input id="up" type="file" accept="audio/*"></label>
+      <button id="dl" ${recordings().files.length ? '' : 'hidden'}>Download my recordings</button>
     </div>
     <div id="status"></div>
     <div id="result"></div>`;
-  document.querySelectorAll('.words button').forEach(b => b.onclick = () => { word = b.dataset.item; practicePanel(); });
-  $('#recal').onclick = () => { cur = 0; calibPanel(); };
+  document.querySelectorAll('.words button').forEach(b => b.onclick = () => { word = b.dataset.item; sel = null; probe = null; practicePanel(); });
+  document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { frame = b.dataset.frame; dom = null; probe = null; practicePanel(); });
+  $('#recal').onclick = () => { lang = both || frame === 'en' ? 'ru' : 'en'; calibPanel(); };
   $('#mine').onchange = e => { showMine = e.target.checked; draw(); };
+  $('#ruv').onchange = e => { showRu = e.target.checked; draw(); };
   $('#rec').onclick = e => toggleRecord(e.currentTarget, analyze);
+  $('#dl').onclick = download;
   $('#up').onchange = async e => { const f = e.target.files[0]; if (f) { try { analyze(await toWav(await f.arrayBuffer())); } catch (er) { status('Could not decode that file: ' + er.message, true); } } };
   const h = hist[word]; if (h && h.length) result(h[h.length - 1]);
+  else $('#result').innerHTML = `<div class="hear"><button id="hNat">▶ Native ${esc(w.vowel)}</button><button id="hNatP">▶ Native ${esc(p.vowel)}</button></div>
+    <p class="small muted">Before your first take, clicking the chart plays a synthetic vowel at that point, at your voice's pitch.</p>`;
+  if (!(h && h.length)) { $('#hNat').onclick = () => hearNative(w.vowel); $('#hNatP').onclick = () => hearNative(p.vowel); }
   draw();
 }
 async function analyze(bytes) {
   const item = word, fd = new FormData();
   fd.append('file', new Blob([bytes], {type: 'audio/wav'}), 'take.wav');
-  fd.append('item', item); fd.append('profile', JSON.stringify(cal.profile));
+  fd.append('item', item); fd.append('profiles', JSON.stringify(cal.profiles));
   status('Measuring…');
   try {
     const j = await post('/api/analyze', fd);
     j.audio = bytes;
     (hist[item] = hist[item] || []).push(j);
     if (hist[item].length > 12) hist[item].shift();
-    if (item === word) { status(''); result(j); draw(); }
+    if (item === word) { sel = null; probe = null; status(''); result(j); draw(); }
+    if ($('#dl')) $('#dl').hidden = false;
   } catch (e) { status(e.message, true); }
 }
-function beyond(j) {  // outside the target's range but on the far side from the partner: an overshoot
+function F(j) { return j.frames[frame] || Object.values(j.frames)[0]; }
+function beyond(j, f) {  // outside the target's range but on the far side from the partner: an overshoot
   const t = S.V[j.vowel].mean, q = S.V[j.partner_vowel].mean;
-  return Math.hypot(j.x - q[0], j.y - q[1]) > Math.hypot(t[0] - q[0], t[1] - q[1]);
+  return Math.hypot(f.x - q[0], f.y - q[1]) > Math.hypot(t[0] - q[0], t[1] - q[1]);
 }
-function hint(j) {
-  const t = S.V[j.vowel].mean, dx = t[0] - j.x, dy = t[1] - j.y, out = [];
-  if (j.inside['50'] || (j.p_own >= 0.75 && (j.inside['95'] || beyond(j)))) return '';
+function hint(j, f) {  // from where the dot sits on the chart
+  const t = S.V[j.vowel].mean, dx = t[0] - f.x, dy = t[1] - f.y, out = [], pc = f.chart_p_own ?? f.p_own;
+  if (f.inside['50'] || (pc >= 0.75 && (f.inside['95'] || beyond(j, f)))) return '';
   if (dy < -0.3) out.push('raise your tongue a little (a closer vowel, jaw less open)');
   if (dy > 0.3) out.push('open your jaw a little (a more open vowel)');
   if (dx > 0.3) out.push('bring your tongue forward' + (ROUND.has(j.vowel) ? '' : ' and keep your lips spread'));
   if (dx < -0.3) out.push(ROUND.has(j.vowel) ? 'round your lips more, or pull your tongue back' : 'pull your tongue back a little');
   return out.length ? 'To move towards ' + j.vowel + ': ' + out.join('; ') + '.' : '';
 }
+// Length is judged as a contrast between the learner's two words of the pair, both said in "Say ___ again.", against
+// how much longer natives make one vowel than the other (DECISIONS.md 17).
+function lengthInfo(j) {
+  const L = (S.length || []).find(l => (l.a === j.vowel && l.b === j.partner_vowel) || (l.a === j.partner_vowel && l.b === j.vowel));
+  if (!L) return null;
+  const s = L.a === j.vowel ? 1 : -1;  // native log ratio this vowel / partner = s * L.mean
+  const nat = {mean: s * L.mean, lo: s > 0 ? L.p10 : -L.p90, hi: s > 0 ? L.p90 : -L.p10, n: L.n,
+    agree: Math.round(L.n * (L.mean > 0 ? L.a_longer : 1 - L.a_longer))};
+  const cue = L.p10 * L.p90 > 0 && Math.abs(L.mean) >= 0.2;  // every native speaker in the same direction, clearly
+  const rel = it => (hist[it] || []).map(t => t.rel_duration).filter(v => v != null);
+  const a = rel(j.item), b = rel(S.byItem[j.item].partner), avg = v => v.reduce((x, y) => x + y, 0) / v.length;
+  const c = a.length && b.length ? avg(a) - avg(b) : null;
+  const ok = cue && c != null ? (nat.mean > 0 ? c >= nat.lo : c <= nat.hi) : null;
+  return {nat, cue, c, n: [a.length, b.length], ok};
+}
+function lengthLine(j, li) {
+  const x = v => Math.exp(v).toFixed(2) + '×', w = `“${esc(j.word)}”`, pw = `“${esc(j.partner_word)}”`;
+  if (!li.cue) return `<b>Length:</b> natives' ${esc(j.vowel)} is ${x(li.nat.mean)} as long as their ${esc(j.partner_vowel)}, a small or inconsistent difference (most ${x(li.nat.lo)}–${x(li.nat.hi)}), so length does not tell these two apart.`;
+  const up = li.nat.mean > 0, lv = up ? j.vowel : j.partner_vowel, sv = up ? j.partner_vowel : j.vowel;
+  const g = up ? 1 : -1, lo = Math.min(g * li.nat.lo, g * li.nat.hi), hi = Math.max(g * li.nat.lo, g * li.nat.hi);
+  const ref = `natives' ${esc(lv)} is ${x(g * li.nat.mean)} as long as their ${esc(sv)} (longer in ${li.nat.agree} of ${li.nat.n} speakers; most ${x(lo)}–${x(hi)})`;
+  if (li.c == null) return `<b>Length:</b> record ${pw} too. Length is judged by comparing your two words, said the same way; ${ref}.`;
+  const [lw, sw] = up ? [w, pw] : [pw, w], [nl, ns] = up ? li.n : [li.n[1], li.n[0]];
+  const mine = `your ${lw} is ${x(g * li.c)} as long as your ${sw} (${nl} and ${ns} take${nl + ns === 2 ? '' : 's'})`;
+  return `<b>Length:</b> ${mine}; ${ref}. ` + (li.ok ? '✓ A native-like difference.'
+    : `<b>Make ${lw} longer</b> (or ${sw} shorter): Russian has no long and short vowels, so this difference has to be learnt.`);
+}
 function result(j) {
-  const own = j.p_own >= 0.5, near = j.nearest.map(n => `${esc(n.k)} ${pct(n.p)}`).join(' · ');
-  const range = j.inside['50'] ? `Inside the central half of native ${esc(j.vowel)}.`
-    : j.inside['95'] ? `Within the native range of ${esc(j.vowel)}, outside its central half.`
-    : j.p_own >= 0.75 && beyond(j) ? `Beyond the native range of ${esc(j.vowel)}, on the far side from ${esc(j.partner_vowel)}. Careful speech often goes further than the running speech these natives read.`
+  const f = F(j), own = f.p_own >= 0.5, pc = f.chart_p_own ?? f.p_own, heard = f.heard || f.nearest;
+  // Past the edge of the target, away from every vowel, the widest Gaussian wins the "most like" list: leave it out.
+  const over = !f.inside['95'] && pc >= 0.75 && beyond(j, f);
+  const top = heard[0], odd = top && top.k !== j.vowel && top.k !== j.partner_vowel;
+  const range = f.inside['50'] ? `Inside the central half of native ${esc(j.vowel)}.`
+    : f.inside['95'] ? `Within the native range of ${esc(j.vowel)}, outside its central half.`
+    : over ? `Beyond the native range of ${esc(j.vowel)}, on the far side from ${esc(j.partner_vowel)}. Careful speech often goes further than the running speech these natives read.`
     : `Outside the native range of ${esc(j.vowel)}.`;
-  const overlap = !j.inside_partner['95'] ? ''
-    : j.inside['95'] ? ` Also within the native range of ${esc(j.partner_vowel)}: natives overlap here.`
+  const overlap = !f.inside_partner['95'] ? ''
+    : f.inside['95'] ? ` Also within the native range of ${esc(j.partner_vowel)}: natives overlap here.`
     : ` It is within the native range of ${esc(j.partner_vowel)}.`;
-  const h = hist[word] || [], hn = hint(j);
+  const other = Object.keys(j.frames).find(k => k !== frame);
+  const alt = other ? ` <span class="muted">(with your ${other === 'ru' ? 'Russian' : 'English passage'} calibration: ${esc(j.vowel)} ${pct(j.frames[other].p_own)})</span>` : '';
+  const chartSide = f.chart_p_own != null && (f.chart_p_own >= 0.5) !== own;
+  const li = lengthInfo(j);
+  const st = li && li.cue && li.c != null && !li.ok ? Math.min(2, Math.max(0.6, Math.exp(li.nat.mean - li.c))) : 1;
+  const h = hist[word] || [], hn = hint(j, f);
   $('#result').innerHTML = `
     <div class="label">Result</div>
     <div id="verdict">${own ? `Closer to ${esc(j.vowel)} (${esc(j.word)}) than to ${esc(j.partner_vowel)}`
       : `Closer to ${esc(j.partner_vowel)} (${esc(j.partner_word)}) than to ${esc(j.vowel)}`}</div>
-    <div class="bar" role="img" aria-label="${esc(j.vowel)} ${pct(j.p_own)}, ${esc(j.partner_vowel)} ${pct(1 - j.p_own)}">
-      <div style="flex:${j.p_own};background:${COL.own}"></div><div style="flex:${1 - j.p_own};background:${COL.par}"></div></div>
-    <div class="barlab"><span>${esc(j.vowel)} ${pct(j.p_own)}</span><span>${esc(j.partner_vowel)} ${pct(1 - j.p_own)}</span></div>
+    <div class="bar" role="img" aria-label="${esc(j.vowel)} ${pct(f.p_own)}, ${esc(j.partner_vowel)} ${pct(1 - f.p_own)}">
+      <div style="flex:${f.p_own};background:${COL.own}"></div><div style="flex:${1 - f.p_own};background:${COL.par}"></div></div>
+    <div class="barlab"><span>${esc(j.vowel)} ${pct(f.p_own)}${alt}</span><span>${esc(j.partner_vowel)} ${pct(1 - f.p_own)}</span></div>
+    <p class="small muted" style="margin:4px 0 6px">Decided from ${f.decision === 'F1 and F2' ? 'F1 and F2' : 'F1, F2, F3 and how the vowel glides'};
+      the chart shows F1 and F2 only.${chartSide ? ` <b style="color:var(--ink)">On the chart alone it is closer to ${esc(f.chart_p_own >= 0.5 ? j.vowel : j.partner_vowel)}
+      (${pct(Math.max(f.chart_p_own, 1 - f.chart_p_own))})</b>: F3 or the glide tipped the decision.` : ''}</p>
     <ul class="plain">
+      ${over ? '' : `<li><b>Sounds most like</b> (of all 11 vowels): ${heard.map(n => `${esc(n.k)} ${pct(n.p)}`).join(' · ')}${odd
+        ? `. <b>That is ${esc(top.k)}, not either vowel of this pair.</b>` : ''}</li>`}
       <li>${range}${overlap}</li>
       ${hn ? `<li>${esc(hn)}</li>` : ''}
-      <li class="muted small">Nearest native vowels: ${near}</li>
-      <li class="muted small">F1 ${Math.round(j.formants_hz[0])} · F2 ${Math.round(j.formants_hz[1])} · F3 ${Math.round(j.formants_hz[2]) || '–'} Hz · vowel ${j.duration_ms} ms
-        · <button class="link" id="replay">play take</button></li>
+      ${li ? `<li>${lengthLine(j, li)}</li>` : ''}
+      <li class="muted small">F1 ${Math.round(f.formants_hz[0])} · F2 ${Math.round(f.formants_hz[1])} · F3 ${Math.round(f.formants_hz[2]) || '–'} Hz · vowel ${j.duration_ms} ms</li>
       ${j.warnings.map(w => `<li style="color:#b3261e">${esc(w)}</li>`).join('')}
     </ul>
+    <div class="hear">
+      <button id="hTake">▶ Your take</button>
+      <button id="hMove">▶ Yours, moved to ${esc(j.vowel)}${st > 1.02 ? ' and longer' : st < 0.98 ? ' and shorter' : ''}</button>
+      <button id="hNat">▶ Native ${esc(j.vowel)}</button>
+    </div>
+    <p class="small muted" style="margin:0">Click anywhere on the chart to hear this take moved there, or a vowel's symbol for a native speaker.</p>
     ${h.length > 1 ? `<div class="label">Takes of “${esc(j.word)}”, newest last</div><div class="hist">${h.map(t =>
-      `<span title="${esc(t.vowel)} ${pct(t.p_own)} vs ${esc(t.partner_vowel)}">${esc(t.vowel)} ${pct(t.p_own)}</span>`).join('')}</div>` : ''}`;
-  $('#replay').onclick = () => play(j.audio);
+      `<span title="${esc(t.vowel)} ${pct(F(t).p_own)} vs ${esc(t.partner_vowel)}">${esc(t.vowel)} ${pct(F(t).p_own)}</span>`).join('')}</div>` : ''}`;
+  $('#hTake').onclick = () => play(j.audio);
+  $('#hMove').onclick = () => hearMoved(j, S.V[j.vowel].mean, st, `the centre of native ${j.vowel}`);
+  $('#hNat').onclick = () => hearNative(j.vowel);
 }
 
 // ---------------------------------------------------------------- chart
@@ -341,16 +614,19 @@ function domain(extra) {
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
   const add = (x, y) => { if (!isFinite(x) || !isFinite(y)) return; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); };
   for (const v of S.targets.vowels) for (const [x, y] of ellipse(v.mean, v.cov, 1.386, 24)) add(x, y);
-  x0 -= .45; x1 += .45; y0 -= .45; y1 += .45;
+  for (const v of S.ru_vowels) add(...v.mean);
+  x0 -= .4; x1 += .4; y0 -= .4; y1 += .4;
   for (const [x, y] of extra) add(x + Math.sign(x) * .3, y + Math.sign(y) * .3);
   const cap = v => Math.max(-4.5, Math.min(4.5, v));
   return [cap(x0), cap(x1), cap(y0), cap(y1)];
 }
+let inv = null;                   // SVG -> chart coordinates for the drawn chart
 function scales(d) {
   const [x0, x1, y0, y1] = d, pw = W - M.l - M.r, ph = H - M.t - M.b;
   const k = Math.min(pw / (x1 - x0), ph / (y1 - y0));
   const ox = M.l + (pw - k * (x1 - x0)) / 2, oy = M.t + (ph - k * (y1 - y0)) / 2;
-  return {sx: x => ox + k * (x1 - x), sy: y => oy + k * (y - y0), k, box: [ox, oy, k * (x1 - x0), k * (y1 - y0)]};
+  inv = {x: X => x1 - (X - ox) / k, y: Y => y0 + (Y - oy) / k};
+  return {sx: x => ox + k * (x1 - x), sy: y => oy + k * (y - y0), box: [ox, oy, k * (x1 - x0), k * (y1 - y0)]};
 }
 function el(tag, attrs, parent, text) {
   const e = document.createElementNS(NS, tag);
@@ -360,85 +636,212 @@ function el(tag, attrs, parent, text) {
   return e;
 }
 function tip(e, text) { el('title', {}, e, text); return e; }
+function diamond(parent, X, Y, fill, text) {
+  const q = 5;
+  return tip(el('polygon', {points: `${X},${Y - q} ${X + q},${Y} ${X},${Y + q} ${X - q},${Y}`, fill, stroke: COL.ink, 'stroke-width': 1.5}, parent), text);
+}
 function draw() {
   if (!S) return;
   const svg = $('#chart'); svg.innerHTML = '';
   const w = mode === 'practice' && word ? S.byItem[word] : null;
   const own = w ? w.vowel : null, par = w ? S.byItem[w.partner].vowel : null;
   const h = (w && hist[word]) || [];
-  const mine = showMine && cal ? cal.means : [];
-  const extra = [...h.map(t => [t.x, t.y]), ...mine.map(m => [m.x, m.y])];
+  const p = prof();
+  const mine = showMine && p ? ['en', 'ru'].flatMap(g => (cal.vowels[g] || []).map(v => ({g, k: v.k, n: v.n, xy: toChart(v.L, p)}))) : [];
+  const ruNat = showRu ? S.ru_vowels : [];
+  const extra = [...h.map(t => [F(t).x, F(t).y]), ...mine.map(m => m.xy)];
   const d = domain(extra);
   if (!dom || d[0] < dom[0] || d[1] > dom[1] || d[2] < dom[2] || d[3] > dom[3]) dom = dom ? [Math.min(d[0], dom[0]), Math.max(d[1], dom[1]), Math.min(d[2], dom[2]), Math.max(d[3], dom[3])] : d;
   const {sx, sy, box} = scales(dom);
   const [bx, by, bw, bh] = box;
-  el('clipPath', {id: 'clip'}, svg).appendChild(el('rect', {x: bx, y: by, width: bw, height: bh}));
-  // grid at integer z
+  const defs = el('defs', {}, svg);
+  el('clipPath', {id: 'clip'}, defs).appendChild(el('rect', {x: bx, y: by, width: bw, height: bh}));
+  const mk = el('marker', {id: 'arrow', viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 5, markerHeight: 5, orient: 'auto-start-reverse'}, defs);
+  el('path', {d: 'M0,0 L10,5 L0,10 z', fill: COL.ink}, mk);
   const g = el('g', {}, svg);
+  const tick = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v);
   for (let v = Math.ceil(dom[0]); v <= dom[1]; v++) {
     el('line', {x1: sx(v), x2: sx(v), y1: by, y2: by + bh, stroke: v === 0 ? COL.axis : COL.grid, 'stroke-width': 1}, g);
-    el('text', {x: sx(v), y: by + bh + 15, 'text-anchor': 'middle', 'font-size': 11, fill: COL.ink2}, g, (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v));
+    el('text', {x: sx(v), y: by + bh + 15, 'text-anchor': 'middle', 'font-size': 11, fill: COL.ink2}, g, tick(v));
   }
   for (let v = Math.ceil(dom[2]); v <= dom[3]; v++) {
     el('line', {x1: bx, x2: bx + bw, y1: sy(v), y2: sy(v), stroke: v === 0 ? COL.axis : COL.grid, 'stroke-width': 1}, g);
-    el('text', {x: bx - 7, y: sy(v) + 4, 'text-anchor': 'end', 'font-size': 11, fill: COL.ink2}, g, (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v));
+    el('text', {x: bx - 7, y: sy(v) + 4, 'text-anchor': 'end', 'font-size': 11, fill: COL.ink2}, g, tick(v));
   }
   el('text', {x: bx, y: by + bh + 34, 'font-size': 12, fill: COL.ink2}, g, '◀ front');
   el('text', {x: bx + bw, y: by + bh + 34, 'font-size': 12, fill: COL.ink2, 'text-anchor': 'end'}, g, 'back ▶');
   el('text', {x: bx + bw / 2, y: by + bh + 34, 'font-size': 12, fill: COL.ink2, 'text-anchor': 'middle'}, g, 'F2 (z)');
   el('text', {x: 0, y: 0, 'font-size': 12, fill: COL.ink2, 'text-anchor': 'middle', transform: `translate(${bx - 32},${by + bh / 2}) rotate(-90)`}, g, '▲ close · F1 (z) · open ▼');
-  const pts = p => p.map(([x, y]) => `${sx(x).toFixed(1)},${sy(y).toFixed(1)}`).join(' ');
-  const plot = el('g', {'clip-path': 'url(#clip)'}, svg);
-  // other vowels first, then partner, then target
+  const pts = q => q.map(([x, y]) => `${sx(x).toFixed(1)},${sy(y).toFixed(1)}`).join(' ');
+  const plot = el('g', {'clip-path': 'url(#clip)', class: mode === 'practice' ? 'hit' : ''}, svg);
+  el('rect', {x: bx, y: by, width: bw, height: bh, fill: 'transparent'}, plot);
+  // English natives: others first, then partner, then target
   const order = S.targets.vowels.slice().sort((a, b) => (a.k === own) - (b.k === own) || (a.k === par) - (b.k === par));
   for (const v of order) {
-    const role = v.k === own ? 'own' : v.k === par ? 'par' : 'mut';
-    const c = COL[role];
+    const role = v.k === own ? 'own' : v.k === par ? 'par' : 'mut', c = COL[role];
     if (role !== 'mut') el('polygon', {points: pts(ellipse(v.mean, v.cov, 5.991)), fill: 'none', stroke: c, 'stroke-width': 1, 'stroke-dasharray': '4 3'}, plot);
     tip(el('polygon', {points: pts(ellipse(v.mean, v.cov, 1.386)), fill: role === 'mut' ? 'none' : c + '1f', stroke: c, 'stroke-width': role === 'mut' ? 1 : 2}, plot),
-      `${v.k} as in ${v.words} · ${v.n} native tokens`);
+      `English ${v.k} as in ${v.words} · ${v.n} native tokens`);
   }
-  // my passage vowels
+  // my calibration vowels, joined to the native vowel they belong to
+  const ruBy = Object.fromEntries(S.ru_vowels.map(v => [v.k, v]));
   for (const m of mine) {
-    const v = S.V[m.k];
-    el('line', {x1: sx(v.mean[0]), y1: sy(v.mean[1]), x2: sx(m.x), y2: sy(m.y), stroke: COL.ink2, 'stroke-width': 1, 'stroke-dasharray': '2 2'}, plot);
-    const q = 5, X = sx(m.x), Y = sy(m.y);
-    tip(el('polygon', {points: `${X},${Y - q} ${X + q},${Y} ${X},${Y + q} ${X - q},${Y}`, fill: '#fff', stroke: COL.ink, 'stroke-width': 1.5}, plot),
-      `Your ${m.k} in the passage (${m.n} token${m.n === 1 ? '' : 's'})`);
-    el('text', {x: X + 7, y: Y - 6, 'font-size': 12, fill: COL.ink, 'font-style': 'italic'}, plot, m.k);
+    const nat = m.g === 'en' ? S.V[m.k] : (showRu ? ruBy[m.k] : null);
+    const [X, Y] = [sx(m.xy[0]), sy(m.xy[1])];
+    if (nat) el('line', {x1: sx(nat.mean[0]), y1: sy(nat.mean[1]), x2: X, y2: Y, stroke: m.g === 'en' ? COL.ink2 : COL.ru, 'stroke-width': 1, 'stroke-dasharray': '2 2'}, plot);
+    diamond(plot, X, Y, m.g === 'en' ? '#fff' : COL.ru, `Your ${m.g === 'en' ? 'English' : 'Russian'} ${m.k} (${m.n} token${m.n === 1 ? '' : 's'})`);
+    el('text', {x: X + 7, y: Y - 6, 'font-size': 12, fill: COL.ink, 'font-style': 'italic', stroke: '#fff', 'stroke-width': 3, 'paint-order': 'stroke'}, plot, m.k);
   }
-  // vowel labels
+  // labels: English natives (in practice, a button: a native speaker says a word with the vowel), then Russian natives
   for (const v of S.targets.vowels) {
-    const role = v.k === own ? 'own' : v.k === par ? 'par' : 'mut';
-    const t = el('text', {x: sx(v.mean[0]), y: sy(v.mean[1]) + 5, 'text-anchor': 'middle', 'font-size': role === 'mut' ? 14 : 16,
-      'font-weight': role === 'mut' ? 400 : 700, fill: role === 'mut' ? COL.ink2 : COL.ink, stroke: '#fff', 'stroke-width': 3, 'paint-order': 'stroke'}, plot, v.k);
-    tip(t, `${v.k} as in ${v.words}`);
+    const role = v.k === own ? 'own' : v.k === par ? 'par' : 'mut', ex = S.examples && S.examples[v.k];
+    const btn = mode === 'practice' ? {class: 'btn', 'data-vowel': v.k, role: 'button', tabindex: 0,
+      'aria-label': `Hear a native ${v.k}${ex && ex.length ? ', as in ' + ex.map(e => e.word).join(' and ') : ''}`} : {};
+    tip(el('text', {x: sx(v.mean[0]), y: sy(v.mean[1]) + 5, 'text-anchor': 'middle', 'font-size': role === 'mut' ? 14 : 16,
+      'font-weight': role === 'mut' ? 400 : 700, fill: role === 'mut' ? COL.ink2 : COL.ink, stroke: '#fff', 'stroke-width': 3, 'paint-order': 'stroke', ...btn}, plot, v.k),
+      `English ${v.k} as in ${v.words}` + (btn.class ? ' · click to hear a native speaker' : ''));
   }
-  // takes: earlier ones faint, the newest with its 20-80% path
+  // Russian natives, through the bridge: centres only. Their crowd-sourced recordings spread wider than the studio
+  // English ones, so an ellipse would compare recording conditions as much as vowels.
+  for (const v of ruNat) {
+    const X = sx(v.mean[0]), Y = sy(v.mean[1]), t = `Russian ${v.k}: the average of ${v.n} tokens from 40 Common Voice speakers, placed through the bridge`;
+    tip(el('circle', {cx: X, cy: Y, r: 5, fill: '#fff', stroke: COL.ru, 'stroke-width': 2.5}, plot), t);
+    tip(el('text', {x: X + 8, y: Y + 15, 'font-size': 14, 'font-weight': 600, fill: COL.ink, stroke: '#fff', 'stroke-width': 3, 'paint-order': 'stroke'}, plot, v.k), t);
+  }
+  // takes: earlier ones faint, the newest with its 20-80% path; the selected one (moved by chart clicks) ringed
+  const si = h.length ? (sel == null || sel >= h.length ? h.length - 1 : sel) : -1;
   h.forEach((t, i) => {
-    const last = i === h.length - 1, X = sx(t.x), Y = sy(t.y);
-    if (last && t.path) {
-      const [a, , b] = t.path;
+    const f = F(t), last = i === h.length - 1, X = sx(f.x), Y = sy(f.y);
+    if (last && f.path) {
+      const [a, , b] = f.path;
       el('line', {x1: sx(a[0]), y1: sy(a[1]), x2: sx(b[0]), y2: sy(b[1]), stroke: COL.ink, 'stroke-width': 2, 'stroke-linecap': 'round', 'marker-end': 'url(#arrow)'}, plot);
     }
-    tip(el('circle', {cx: X, cy: Y, r: last ? 7 : 5, fill: last ? COL.ink : '#19191955', stroke: '#fff', 'stroke-width': 2}, plot),
-      `Take ${i + 1}: ${t.vowel} ${pct(t.p_own)} vs ${t.partner_vowel} ${pct(1 - t.p_own)} · F1 ${Math.round(t.formants_hz[0])} Hz, F2 ${Math.round(t.formants_hz[1])} Hz`);
+    if (i === si && h.length > 1) el('circle', {cx: X, cy: Y, r: 11, fill: 'none', stroke: COL.ink, 'stroke-width': 1.5}, plot);
+    tip(el('circle', {cx: X, cy: Y, r: last ? 7 : 5, fill: last ? COL.ink : '#19191955', stroke: '#fff', 'stroke-width': 2,
+      class: 'btn', 'data-take': i}, plot),
+      `Take ${i + 1}: ${t.vowel} ${pct(f.p_own)} vs ${t.partner_vowel} ${pct(1 - f.p_own)} · F1 ${Math.round(f.formants_hz[0])} Hz, F2 ${Math.round(f.formants_hz[1])} Hz · click to play it and to move this take`);
   });
-  const defs = el('defs', {}, svg);
-  const mk = el('marker', {id: 'arrow', viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 5, markerHeight: 5, orient: 'auto-start-reverse'}, defs);
-  el('path', {d: 'M0,0 L10,5 L0,10 z', fill: COL.ink}, mk);
-  legend(own, par, h.length, mine.length);
+  // the last chart click: where it was asked to go (cross) and, for a moved take, where it landed (square)
+  if (probe && mode === 'practice') {
+    const X = sx(probe.x), Y = sy(probe.y), q = 6;
+    if (probe.kind === 'move' && probe.landed) {
+      const f = F(probe.take), [lx, ly] = [sx(probe.landed[0]), sy(probe.landed[1])];
+      el('line', {x1: sx(f.x), y1: sy(f.y), x2: lx, y2: ly, stroke: COL.ink2, 'stroke-width': 1.2, 'stroke-dasharray': '3 3'}, plot);
+      tip(el('rect', {x: lx - 4.5, y: ly - 4.5, width: 9, height: 9, fill: '#fff', stroke: COL.ink, 'stroke-width': 2}, plot), 'Where the moved take landed, measured again');
+    }
+    tip(el('path', {d: `M${X - q},${Y - q}L${X + q},${Y + q}M${X - q},${Y + q}L${X + q},${Y - q}`, stroke: COL.ink, 'stroke-width': 2.2, 'stroke-linecap': 'round'}, plot),
+      probe.kind === 'move' ? 'The point you clicked' : 'The point you clicked: a synthetic vowel');
+  }
+  legend(own, par, h.length, mine, ruNat.length);
+  mouth(own, par, h.length ? F(h[si]) : null);
 }
-function legend(own, par, nTakes, nMine) {
-  const ring = (c, dash) => `<svg width="22" height="14" aria-hidden="true"><ellipse cx="11" cy="7" rx="9" ry="5" fill="${c === COL.mut ? 'none' : c + '1f'}" stroke="${c}" stroke-width="${c === COL.mut ? 1 : 2}" ${dash ? 'stroke-dasharray="3 2"' : ''}/></svg>`;
+function legend(own, par, nTakes, mine, nRu) {
+  const ring = (c, dash) => `<svg width="22" height="14" aria-hidden="true"><ellipse cx="11" cy="7" rx="9" ry="5" fill="${c === COL.mut || c === COL.ru ? 'none' : c + '1f'}" stroke="${c}" stroke-width="${c === COL.mut ? 1 : 2}" ${dash ? 'stroke-dasharray="3 2"' : ''}/></svg>`;
   const dot = (c, r) => `<svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="${r}" fill="${c}" stroke="#fff" stroke-width="1.5"/></svg>`;
-  const items = [];
-  if (own) items.push(`<span>${ring(COL.own)}target ${esc(own)}</span>`, `<span>${ring(COL.par)}partner ${esc(par)}</span>`);
-  items.push(`<span>${ring(COL.mut)}${own ? 'other ' : ''}native vowels (half their tokens inside${own ? '; dashed: 95%' : ''})</span>`);
-  if (nTakes) items.push(`<span>${dot(COL.ink, 6)}your take</span>`);
-  if (nTakes > 1) items.push(`<span>${dot('#19191955', 5)}earlier takes</span>`);
-  if (nMine) items.push(`<span><svg width="14" height="14" aria-hidden="true"><polygon points="7,2 12,7 7,12 2,7" fill="#fff" stroke="${COL.ink}" stroke-width="1.5"/></svg>your passage vowels</span>`);
-  $('#legend').innerHTML = items.join('');
+  const dia = f => `<svg width="14" height="14" aria-hidden="true"><polygon points="7,2 12,7 7,12 2,7" fill="${f}" stroke="${COL.ink}" stroke-width="1.5"/></svg>`;
+  const it = [];
+  if (own) it.push(`<span>${ring(COL.own)}target ${esc(own)}</span>`, `<span>${ring(COL.par)}partner ${esc(par)}</span>`);
+  it.push(`<span>${ring(COL.mut)}${own ? 'other ' : ''}English native vowels (half their tokens inside${own ? '; dashed: 95%' : ''})</span>`);
+  if (nRu) it.push(`<span title="Centres only: the Russian recordings are crowd-sourced, so their spread is not comparable with the studio English"><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="#fff" stroke="${COL.ru}" stroke-width="2.5"/></svg>Russian native vowels (centres)</span>`);
+  if (nTakes) it.push(`<span>${dot(COL.ink, 6)}your take</span>`);
+  if (nTakes > 1) it.push(`<span>${dot('#19191955', 5)}earlier takes</span>`);
+  if (probe && mode === 'practice') it.push(`<span><svg width="14" height="14" aria-hidden="true"><path d="M3,3L11,11M3,11L11,3" stroke="${COL.ink}" stroke-width="2"/></svg>the point you clicked${probe.kind === 'move' && probe.landed ? '</span><span><svg width="14" height="14" aria-hidden="true"><rect x="2.5" y="2.5" width="9" height="9" fill="#fff" stroke="${COL.ink}" stroke-width="2"/></svg>where the moved take landed' : ''}</span>`);
+  if (mine.some(m => m.g === 'en')) it.push(`<span>${dia('#fff')}your English passage vowels</span>`);
+  if (mine.some(m => m.g === 'ru')) it.push(`<span>${dia(COL.ru)}your Russian vowels</span>`);
+  $('#legend').innerHTML = it.join('');
+}
+
+// ---------------------------------------------------------------- mouth: a drawing driven by the chart
+// The head, palate and tongue geometry are the first version of the page's (Claptar/pronunciation-map). A chart point
+// is placed between the textbook tongue positions of the 11 vowels: an affine fit from chart to (backness, openness)
+// over the native vowel centres, plus inverse-distance-weighted residuals, so each centre maps exactly to its vowel.
+let MAP = null;
+function solve3(A, B) {  // A (3x3) X = B (3x2), Gaussian elimination with pivoting
+  const M = A.map((row, i) => [...row, ...B[i]]);
+  for (let i = 0; i < 3; i++) {
+    let p = i; for (let r = i + 1; r < 3; r++) if (Math.abs(M[r][i]) > Math.abs(M[p][i])) p = r;
+    [M[i], M[p]] = [M[p], M[i]];
+    for (let r = 0; r < 3; r++) if (r !== i) { const f = M[r][i] / M[i][i]; for (let c = i; c < 5; c++) M[r][c] -= f * M[i][c]; }
+  }
+  return M.map((row, i) => [row[3] / row[i], row[4] / row[i]]);
+}
+function mouthMap() {
+  const V = S.targets.vowels.filter(v => TONGUE[v.k]), A = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], B = [[0, 0], [0, 0], [0, 0]];
+  for (const v of V) {
+    const q = [v.mean[0], v.mean[1], 1], t = TONGUE[v.k];
+    for (let r = 0; r < 3; r++) { for (let c = 0; c < 3; c++) A[r][c] += q[r] * q[c]; B[r][0] += q[r] * t.b; B[r][1] += q[r] * t.h; }
+  }
+  const X = solve3(A, B), fit = (x, y) => [0, 1].map(c => x * X[0][c] + y * X[1][c] + X[2][c]);
+  MAP = {fit, anchors: V.map(v => { const f = fit(...v.mean); return {x: v.mean[0], y: v.mean[1], r: [TONGUE[v.k].b - f[0], TONGUE[v.k].h - f[1]]}; })};
+}
+function toMouth(x, y) {
+  const [b0, h0] = MAP.fit(x, y), cl = v => Math.min(1.12, Math.max(-0.12, v));
+  let sw = 0, rb = 0, rh = 0;
+  for (const a of MAP.anchors) {
+    const d2 = (x - a.x) ** 2 + (y - a.y) ** 2;
+    if (d2 < 1e-9) return {b: cl(b0 + a.r[0]), h: cl(h0 + a.r[1])};
+    sw += 1 / d2; rb += a.r[0] / d2; rh += a.r[1] / d2;
+  }
+  return {b: cl(b0 + rb / sw), h: cl(h0 + rh / sw)};
+}
+const f1 = n => (+n).toFixed(1);
+const PAL = [[76, 104], [92, 86], [110, 78], [150, 68], [198, 72], [218, 80], [238, 106]];
+const palY = x => { for (let i = 0; i < PAL.length - 1; i++) { const [a, b] = PAL[i], [c, d] = PAL[i + 1]; if (x <= c) return b + (d - b) * (x - a) / (c - a); } return 106; };
+const peak = (b, h) => { const xt = 125 + 87 * b, xb = 150 + 55 * b, yt = palY(xt) + 13; return [xt + (xb - xt) * h, yt + (150 - yt) * h]; };
+function tongue(s) {  // {top: the upper surface, full: the closed shape, pk: highest point}
+  const j = s.h * 26, [px, py] = peak(s.b, s.h), T = [82 + 6 * s.b, 142 + j * .9], B = [T[0] + .4 * (px - T[0]), py + (T[1] - py) * (.25 + .55 * s.b)];
+  const rt = 225 + 20 * s.b, D = [px + (rt - px) * .5, py + 28 + 25 * (1 - s.b)], rx = Math.min(252, 222 + 22 * s.b + 6 * s.h * s.b), pts = [T, B, [px, py], D, [rx, 250]];
+  let d = `M${f1(T[0])},${f1(T[1])}`;
+  for (let i = 0; i < 4; i++) {
+    const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(4, i + 2)];
+    d += ` C${f1(p1[0] + (p2[0] - p0[0]) / 6)},${f1(p1[1] + (p2[1] - p0[1]) / 6)} ${f1(p2[0] - (p3[0] - p1[0]) / 6)},${f1(p2[1] - (p3[1] - p1[1]) / 6)} ${f1(p2[0])},${f1(p2[1])}`;
+  }
+  const full = d + ` L${f1(rx - 10)},290 C${f1(rx - 60)},284 150,${f1(222 + j)} 112,${f1(212 + j)} Q90,${f1(200 + j)} ${f1(T[0] - 2)},${f1(T[1] + 12)} Z`;
+  return {top: d, full, pk: [px, py]};
+}
+function mouth(own, par, f) {
+  const wrap = $('#mouthwrap');
+  if (!own || !MAP || mode !== 'practice') { wrap.classList.remove('on'); return; }
+  wrap.classList.add('on');
+  const tgt = toMouth(...S.V[own].mean), you = f ? toMouth(f.x, f.y) : null, clk = probe ? toMouth(probe.x, probe.y) : null;
+  const r = TONGUE[own].r, main = you || tgt, j = main.h * 26, irx = 15 - r * 9, iry = 2 + main.h * 11 + r * 3;
+  const tm = tongue(main), tt = tongue(tgt), reg = [[0, 0], [1, 0], [1, 1], [0, 1]].map(([b, h]) => peak(b, h).map(f1).join(',')).join(' ');
+  let g = `<text class="ml" x="70" y="16" text-anchor="middle">lips, front view</text>
+    <ellipse cx="70" cy="48" rx="${f1(irx + 8)}" ry="${f1(iry + 6)}" class="lip"/><ellipse cx="70" cy="48" rx="${f1(irx)}" ry="${f1(iry)}" fill="#4b1528"/>
+    <text class="ml" x="160" y="56" text-anchor="middle">palate</text>
+    <path d="M262,82 C264,140 262,220 256,300" class="wall"/>
+    <path d="M76,104 C86,98 92,84 110,78 C135,68 170,66 198,72 C216,76 230,88 238,106" class="wall"/>
+    <polygon points="${reg}" fill="${COL.mut}" fill-opacity=".12" stroke="${COL.mut}" stroke-width="1"><title>Where the highest point of the tongue can be</title></polygon>
+    <path d="${tm.full}" fill="#ed93b1" stroke="#993556" stroke-width="1"/>
+    <g transform="translate(0,${f1(j)})"><path d="M44,146 C44,176 62,198 104,206 C144,212 184,214 214,216" class="wall" style="stroke-width:2.5"/>
+      <path d="M67,148 L75,148 L76,130 Q71,126 67,130 Z" class="tooth"/></g>
+    <ellipse cx="${f1(51 - r * 7)}" cy="${f1(137 - r * j * .45 + j)}" rx="${f1(11 + r * 3)}" ry="7" class="lip"/>
+    <path d="M66,102 L76,102 L75,122 Q71,126 67,122 Z" class="tooth"/>
+    <ellipse cx="${f1(50 - r * 7)}" cy="112" rx="${f1(11 + r * 3)}" ry="7" class="lip"/>`;
+  if (clk) g += `<path d="${tongue(clk).top}" fill="none" stroke="${COL.ink2}" stroke-width="1.8" stroke-dasharray="2 3"/>`;
+  if (you) g += `<path d="${tt.top}" fill="none" stroke="${COL.own}" stroke-width="2.4" stroke-dasharray="7 4"/>
+    <circle cx="${f1(tm.pk[0])}" cy="${f1(tm.pk[1])}" r="4" fill="${COL.ink}" stroke="#fff" stroke-width="1.5"/>`;
+  g += `<circle cx="${f1(tt.pk[0])}" cy="${f1(tt.pk[1])}" r="4" fill="${COL.own}" stroke="#fff" stroke-width="1.5"/>`;
+  $('#mouth').innerHTML = g;
+  const line = (c, dash, w = 2.4) => `<svg width="26" height="10" aria-hidden="true"><line x1="1" y1="5" x2="25" y2="5" stroke="${c}" stroke-width="${w}" ${dash ? `stroke-dasharray="${dash}"` : ''}/></svg>`;
+  const fill = `<svg width="26" height="10" aria-hidden="true"><rect x="1" y="1" width="24" height="8" rx="3" fill="#ed93b1" stroke="#993556"/></svg>`;
+  let say = '';
+  if (you) {
+    const out = [];
+    if (you.h - tgt.h > 0.12) out.push('your jaw is more open');
+    if (tgt.h - you.h > 0.12) out.push('your jaw is more closed');
+    if (you.b - tgt.b > 0.12) out.push(`your tongue is further back${r > .3 ? '' : ' (or your lips are rounded)'}`);
+    if (tgt.b - you.b > 0.12) out.push(`your tongue is further forward${r > .3 ? ' (or your lips are not rounded enough)' : ''}`);
+    say = `<p>${out.length ? 'Compared with ' + esc(own) + ': ' + out.join('; ') + '.' : 'Your tongue sits close to where it is for ' + esc(own) + '.'}</p>`;
+  }
+  $('#mouthtext').innerHTML = `<p><b>Mouth view</b> <span class="muted">(a drawing, not a measurement)</span></p>
+    <div class="key">${you ? `<span>${fill}yours, from where your take sits</span><span>${line(COL.own, '7 4')}${esc(own)}, from where natives' ${esc(own)} sits</span>`
+      : `<span>${fill}${esc(own)}, from where natives' ${esc(own)} sits</span>`}
+      ${clk ? `<span>${line(COL.ink2, '2 3', 1.8)}the point you clicked</span>` : ''}</div>
+    ${say}
+    <p class="muted">The tongue's highest point is placed from the chart: height from F1, front–back from F2, between the
+    textbook positions of the 11 vowels. Rounding the lips also lowers F2, and the chart cannot tell that from pulling
+    the tongue back, so the lips are drawn as for ${esc(own)} (${r > .3 ? 'rounded' : 'spread or neutral'}).</p>`;
 }
 
 // ---------------------------------------------------------------- start
@@ -447,12 +850,19 @@ function legend(own, par, nTakes, nMine) {
     const r = await fetch('/api/setup'); S = await r.json();
     S.byItem = Object.fromEntries(S.words.map(w => [w.item, w]));
     S.V = Object.fromEntries(S.targets.vowels.map(v => [v.k, v]));
-    if (cal && cal.profile && cal.profile.version === 1) practicePanel(); else calibPanel();
+    mouthMap();
+    $('#chart').addEventListener('click', onChartClick);
+    $('#chart').addEventListener('keydown', e => {
+      const v = e.target.closest && e.target.closest('[data-vowel]');
+      if (v && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); hearNative(v.dataset.vowel); }
+    });
+    if (cal && cal.profiles && (cal.profiles.ru || cal.profiles.en)) { frame = cal.profiles.ru ? 'ru' : 'en'; showRu = !!cal.profiles.ru; practicePanel(); }
+    else calibPanel();
   } catch (e) {
     $('#panel').innerHTML = '<p>Could not reach the analysis server. Start it with <code>uv run pm tutor serve</code>.</p>';
   }
 })();
-window.addEventListener('beforeunload', e => { if (mode === 'calib' && Object.keys(takes).length) { e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('beforeunload', e => { if (S && recordings().files.length) { e.preventDefault(); e.returnValue = ''; } });
 </script>
 </body>
 </html>

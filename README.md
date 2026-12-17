@@ -22,6 +22,8 @@ pm.page`), after the steps below.
 
 ## Findings so far
 
+Every decision, with its evidence and the command that remakes it, is in [DECISIONS.md](DECISIONS.md).
+
 - **Formants listen; deep speech models guess.** When the middle of a native vowel is replaced by its minimal-pair
   partner (ɪ spliced into a word with iː), Praat Burg formants follow the spliced vowel 84–85% of the time, as often
   as they keep a same-vowel splice. WavLM Base+ layer 10, the best pipeline on native speech (98% of minimal pairs),
@@ -33,6 +35,12 @@ pm.page`), after the steps below.
   64% of the time with formants. Grade as a pair decision ("closer to sheep or to ship"): 82% on natives.
 - **Recommended v2 stack:** Burg formants with a per-speaker ceiling (Fast Track), z-normalised over a read passage,
   scored against native distributions as minimal-pair decisions. Keep neural models out of grading.
+- **Calibration helps, and length helps as much.** On held-out natives, calibration raises minimal pairs right from
+  77% to 82% and the right vowel out of all 11 from 39% to 51%. Adding vowel duration, F3 and the vowel's movement
+  raises them to 87% and 59%. Even then a single "this is vowel X" label is right only about 6 times in 10.
+- **Resynthesis can move a vowel where asked.** Native vowels moved to their partner's centre measure within half a
+  vowel gap of it 80% of the time (median 0.27), and 97% are then graded as the partner. Whether a listener hears
+  the partner is not tested.
 - **Not measured yet:** agreement with a listener on learner speech (see the recording protocol).
 - **Built:** a local practice page on that stack (below).
 
@@ -95,8 +103,8 @@ after `data`; it uses 10 VCTK speakers that are not in the evaluation set.
 
 ## Practice page (v2 prototype)
 
-The recommended stack, built as a page you can use: you calibrate once by reading the passage, then practise
-minimal pairs and see each take land among the native speakers' vowels.
+The recommended stack, built as a page you can use: you calibrate once from your Russian (and optionally the English
+passage), then practise minimal pairs and see each take land among the native speakers' vowels.
 
 ```powershell
 uv run pm tutor serve
@@ -105,24 +113,70 @@ uv run pm tutor serve
 Then open http://127.0.0.1:8000. The first start loads the alignment model (about 30 s). The server listens on this
 computer only, keeps no audio, and the calibration stays in the browser.
 
-- **Calibrate:** read the 24 passage sentences (at least 8). The server finds their stressed vowels, picks your Burg
-  ceiling, and z-scores your log F1–F3 over them. The page shows how far the chart would move if you read the passage
-  again, as a share of the gap between neighbouring vowels: about 0.22 with all 24 sentences, about 0.4 with 8.
-- **Practise:** say "Say sheep again." and so on. You get your dot with its 20–80% movement, which side of the
-  minimal pair it is on (sheep or ship, as a probability), whether it is inside the natives' range, and a hint only
-  when the take is not clearly on its own side.
-- **Targets:** `results/tutor_targets.json`, from the 16 VCTK speakers, each calibrated from the same 24 sentences.
-  Rebuild with `uv run pm tutor build` after `extract`.
+- **Calibrate from Russian (the default):** read 16 short takes, five word lists of и ы э а о у read twice
+  (`мир, сад, дом, суп, сыр, это`, …) and six sentences, at least 4 takes. Your Russian is native, so it says where
+  your voice sits without your English accent in it. The server keeps и ы э а о у after hard consonants (a soft one
+  fronts э а о у) and measures how far your vowels sit from 40 Common Voice Russian speakers' (20 women, 20 men),
+  in log F1–F3. It then moves the native English frame (16 VCTK speakers) by the same amount. This "bridge"
+  assumes the two groups have the same average voice, which no one in the data can test, because no one speaks
+  both. Re-reading the Russian would move the chart by about 0.2 of the gap between neighbouring vowels, and the
+  bridge adds about 0.17.
+- **Calibrate from the English passage (optional):** read the 24 sentences (at least 8). This z-scores your log
+  F1–F3 over your own English vowels, which keeps the contrasts between them but hides a shift or squeeze of your
+  whole English vowel system. With both calibrations the page shows that shift directly: your English passage's
+  average and spread against what your Russian predicts, with 90% intervals. You can switch the chart between the
+  two calibrations.
+- **Russian vowels on the chart:** the native Russian vowel centres through the bridge, and your own Russian and
+  English vowel averages. Through the bridge, on the native English chart, the nearest English vowels are:
+  и → iː, ы → ɪ, э → ɪ, а → ɜː, о → ɒ. у sits far behind uː, because the Southern British uː is fronted.
+- **Practise:** say "Say sheep again." and so on. You get your dot with its 20–80% movement and:
+  - which side of the minimal pair it is on (sheep or ship, as a probability), decided from F1, F2, F3 and how the
+    vowel glides (84.0% of native pairs right, against 81.6% from the chart's F1 and F2 alone);
+  - what it sounds most like out of all 11 vowels, as the top 3 (the right vowel is in natives' top 3 87.5% of the
+    time; a single label is right only about half the time);
+  - whether it is inside the natives' range, and a hint only when the take is not clearly on its own side;
+  - for sheep/ship, cut/cart, shot/short and full/fool, whether you make one word's vowel longer than the other's as
+    natives do (iː is 1.54× as long as ɪ, in 16 of 16 speakers). Russian has no long vowels, so this is shown
+    separately. For bed/bad and work/walk the natives' difference is small or inconsistent, and the page says length does not
+    tell them apart.
+- **Hear it:** click anywhere on the chart to hear your take with its vowel moved to that point; the page measures
+  where it actually landed and draws it. "▶ Yours, moved to ɪ" moves it to the target's centre, and stretches it too
+  when the length is off. Click a vowel's symbol, or "▶ Native ɪ", for a native word with that vowel, a woman's and a
+  man's in turn. Before your first take of a word, a click plays a synthetic vowel at that point at your voice's pitch.
+- **Mouth view:** under the chart, the tongue drawn from where your take sits, against the target's, with the
+  original page's drawing. It is a drawing, not a measurement: the chart cannot tell rounded lips from a tongue
+  pulled back, so the lips are drawn as the target's.
+- **Targets:** `results/tutor_targets.json`, from the 16 VCTK speakers, each calibrated from the same 24 sentences:
+  the chart's ellipses, the 7-feature decision model, natives' length contrasts, and the bridge (per-gender speaker
+  averages only, no speaker ids). Rebuild with `uv run pm tutor build` after `extract`.
+- **Native examples:** `uv run pm tutor examples` cuts one word per vowel and voice from VCTK into
+  `results/tutor_examples/` (git-ignored, under 1 MB). Without it the page works but has no native words to play.
+- **Evidence:** `uv run pm tutor evidence` remakes `results/tutor_calibration_value.csv` (calibration and
+  feature sets on held-out natives), `results/tutor_vowel_recall.csv`, `results/tutor_resynth_check.csv`,
+  `results/tutor_length.csv` (natives' length contrasts) and `results/figures/tutor_*.png`.
+- **Your recordings:** "Download my recordings" saves your takes and a manifest as one zip on your computer. Put it
+  in `recordings/` (git-ignored) to analyse it offline.
 - **Check:** `uv run pm tutor validate` runs held-out natives through the page's own path (targets from the other
   speakers, a profile from their passage, grades on their other sentences) → `results/tutor_validation.csv`.
-  Minimal pairs right: 81.6% (the evaluation's 81.7%). 95% ellipse hit: 91.5%. Partner's ellipse also hit: 64.8%.
+  Minimal pairs right: 81.6% from the chart (the evaluation's 81.7%), 84.0% from the decision model, which also
+  has the right vowel of 11 in its top 3 87.4% of the time. 95% ellipse hit: 91.5%. Partner's ellipse also hit:
+  64.8%.
+  The bridge's own checks go to `results/tutor_bridge.json`. A frame with the natives' average spread loses almost
+  nothing against each speaker's own z-score (minimal pairs 80.9% against 81.6%). Five tokens per Russian vowel
+  move the frame by about 0.29 of a vowel gap, which is why the lists are read twice.
 
 Known limits:
 - The targets come from read running speech, while the page asks for words in a carrier phrase, which are said more
   carefully. A take beyond the native range on the far side from the partner is reported as an overshoot, not an
   error.
 - In "full" and "fool" the dark l pulls F2 down, so both can land near ɔː. The h_d words (hood, who'd) avoid this.
-- Microphone recording in the page is untested here; file upload is tested.
+- Microphone recording in the page is untested here; file upload is tested. The Russian path is tested on Common
+  Voice speakers' own clips, not on someone reading the page's lists.
+- Russian native vowels are drawn as centres only. Their recordings are crowd-sourced, so their spread is not
+  comparable with the studio English.
+- A moved take is checked by the same formant tracker that moved it, so "landed close" means the tracker agrees,
+  not that a listener hears the other vowel. How natural moved and stretched takes sound is untested.
+- Natives' length contrasts come from read sentences; the learner's come from words in a carrier phrase.
 
 ## Learner recordings
 
@@ -157,7 +211,10 @@ src/pm/
   cost.py             CPU time of the neural models
   learner.py          learner recordings: prepare, score against human labels
   report.py           figures and report
-  tutor/              the v2 practice page: core.py (calibrate, grade, native targets), server.py, static/index.html
+  tutor/              the v2 practice page: core.py (calibrate, grade, native targets, move, synthesise),
+                      bridge.py (Russian -> English frame), resynth.py (move a vowel's formants, stretch it),
+                      examples.py (native example words), evidence.py and figures.py (DECISIONS.md's numbers),
+                      server.py, static/index.html
 tools/                record.html, label.html (static pages)
 learner/prompts.json  the recording script
 ```
