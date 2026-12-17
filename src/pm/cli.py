@@ -7,6 +7,7 @@
   evaluate  metrics for every pipeline -> results/*.csv
   report    plots and results/report.md
   learner   prepare|score --speaker NAME   (learner recordings in recordings/NAME/)
+  tutor     build|validate|serve   the v2 practice page: native targets, a held-out check, the local server
 """
 
 from __future__ import annotations
@@ -21,7 +22,7 @@ def main(argv=None) -> None:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(prog="pm")
-    ap.add_argument("step", choices=["synth", "data", "align", "extract", "evaluate", "report", "learner"])
+    ap.add_argument("step", choices=["synth", "data", "align", "extract", "evaluate", "report", "learner", "tutor"])
     ap.add_argument("--pipelines", nargs="*", default=None)
     ap.add_argument("--vctk-sentences", type=int, default=100)
     ap.add_argument("--ru-speakers", type=int, default=40)
@@ -58,6 +59,10 @@ def main(argv=None) -> None:
         from .learner import main as lm
 
         lm(rest)
+    elif a.step == "tutor":
+        from .tutor.cli import main as tm
+
+        tm(rest)
 
 
 if __name__ == "__main__":

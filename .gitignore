@@ -16,3 +16,7 @@ label/labels*.csv
 *.log
 results/site/
 results/transplant/
+
+# Audio cut from VCTK (CC BY 4.0): the report clips (figures.listening_examples) and native words (pm tutor examples)
+results/tutor_report/audio/
+results/tutor_examples/

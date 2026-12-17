@@ -8,6 +8,7 @@ per voice, then per token within one step of it), which is steadier when tokens 
 
 from __future__ import annotations
 
+import warnings
 from dataclasses import dataclass
 
 import numpy as np
@@ -77,21 +78,30 @@ def choose_per_token(err: np.ndarray) -> np.ndarray:
     return out
 
 
+def speaker_ceiling(err: np.ndarray) -> int:
+    """One speaker's ceiling index from their tokens' errors (T, C): the lowest summed relative error."""
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        best = np.nanmin(np.where(np.isfinite(err), err, np.nan), axis=1, keepdims=True)
+    rel = np.where(np.isfinite(err), np.log(err / np.where(np.isfinite(best), best, 1) + 1e-9), 3.0)
+    return int(np.argmin(rel.sum(axis=0)))
+
+
+def pick_near(err: np.ndarray, sc: int, window: int = 1) -> np.ndarray:
+    """Each token's best ceiling within +-window steps of the speaker's ceiling `sc` (err: (T, C))."""
+    lo, hi = max(0, sc - window), min(err.shape[1], sc + window + 1)
+    sub = err[:, lo:hi]
+    pick = np.argmin(sub, axis=1) + lo
+    pick[~np.isfinite(sub).any(axis=1)] = sc
+    return pick
+
+
 def choose_per_speaker(err: np.ndarray, speakers: np.ndarray, window: int = 1) -> np.ndarray:
     """One ceiling per speaker (lowest summed relative error), then each token's best within +-window steps."""
     out = np.empty(len(err), dtype=int)
-    C = err.shape[1]
     for s in np.unique(speakers):
         idx = np.where(speakers == s)[0]
-        e = err[idx]
-        best = np.nanmin(np.where(np.isfinite(e), e, np.nan), axis=1, keepdims=True)
-        rel = np.where(np.isfinite(e), np.log(e / np.where(np.isfinite(best), best, 1) + 1e-9), 3.0)
-        sc = int(np.argmin(rel.sum(axis=0)))
-        lo, hi = max(0, sc - window), min(C, sc + window + 1)
-        sub = e[:, lo:hi]
-        pick = np.argmin(sub, axis=1) + lo
-        pick[~np.isfinite(sub).any(axis=1)] = sc
-        out[idx] = pick
+        out[idx] = pick_near(err[idx], speaker_ceiling(err[idx]), window)
     return out
 
 
