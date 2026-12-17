@@ -3,6 +3,8 @@ name = "pronunciation-tutor"
 version = "0.1.0"
 description = "Evaluation harness for showing a learner where their vowels land against native speech"
 readme = "README.md"
+license = "PolyForm-Noncommercial-1.0.0"
+license-files = ["LICENSE"]
 requires-python = ">=3.11,<3.13"
 dependencies = [
     "numpy>=1.26",

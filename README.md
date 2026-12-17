@@ -128,3 +128,16 @@ src/pm/
 tools/                record.html, label.html (static pages)
 learner/prompts.json  the recording script
 ```
+
+## Licence
+
+[PolyForm Noncommercial 1.0.0](LICENSE). You may use, change and share this project for any non-commercial
+purpose: learning, teaching, research, personal practice. Commercial use needs the author's permission.
+
+Third-party parts keep their own terms:
+- Files in `results/` are derived from the [CSTR VCTK Corpus](https://datashare.ed.ac.uk/handle/10283/3443)
+  (CC BY 4.0, Centre for Speech Technology Research, University of Edinburgh) and
+  [Common Voice](https://commonvoice.mozilla.org/) Russian (CC0).
+- Dependencies are installed separately under their own licences. praat-parselmouth, phonemizer and espeak-ng
+  (through espeakng-loader) are GPL-3.0 or later, which matters if you ever bundle them with this code and
+  distribute the result.
