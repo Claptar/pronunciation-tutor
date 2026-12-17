@@ -1,0 +1,18 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Downloaded corpora, model caches, extracted features and learner recordings stay local.
+data/
+cache/
+results/features/
+results/*.parquet
+
+# Learner audio is personal: never commit it.
+recordings/
+label/labels*.csv
+
+*.log
+results/site/
+results/transplant/

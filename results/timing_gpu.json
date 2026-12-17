@@ -1,0 +1,30 @@
+{
+ "wavlm_large+sparc": {
+  "seconds_per_audio_second": 0.014710186581087773,
+  "params": 315453120
+ },
+ "wavlm_base": {
+  "seconds_per_audio_second": 0.006197312684038999,
+  "params": 94381936
+ },
+ "posteriors": {
+  "seconds_per_audio_second": 0.006436075723595051,
+  "params": 315840520
+ },
+ "lpc_page": {
+  "seconds_per_audio_second": 0.06134866587482962,
+  "params": null
+ },
+ "burg": {
+  "seconds_per_audio_second": 0.01785277241370303,
+  "params": null
+ },
+ "wavlm_base_local": {
+  "seconds_per_audio_second": 0.013626909889880363,
+  "params": 94381936
+ },
+ "wavlm_large_local": {
+  "seconds_per_audio_second": 0.024071374745665536,
+  "params": 315453120
+ }
+}

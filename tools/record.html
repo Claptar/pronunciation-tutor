@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Record a learner session</title>
+<style>
+:root{color-scheme:light dark;--ink:light-dark(#1d1320,#f2eaf3);--mut:light-dark(#6b5a70,#b9a8bd);--line:light-dark(#e6dbe6,#3a2a40);--acc:light-dark(#b8321a,#ff7a5c);--bg:light-dark(#fff,#150c18)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Segoe UI",sans-serif}
+main{max-width:760px;margin:0 auto;padding:24px 18px 60px}
+h1{font-size:26px;margin:0 0 6px}
+p{margin:0 0 10px;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+button,input{font:inherit;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--ink);padding:0 14px}
+button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.rec{background:var(--acc);border-color:var(--acc);color:#fff}
+button:disabled{opacity:.45}
+#prompt{font-size:30px;font-weight:700;line-height:1.25;margin:18px 0 6px;min-height:2.6em}
+#meta{color:var(--mut);font-size:14px}
+progress{width:100%;height:10px}
+ol{padding-left:22px;color:var(--mut);font-size:14px;max-height:260px;overflow:auto;border-top:1px solid var(--line);padding-top:8px}
+li.done{color:var(--ink)}li.cur{font-weight:700;color:var(--acc)}
+#status{min-height:1.5em}
+</style>
+</head>
+<body>
+<main>
+<h1>Record a learner session</h1>
+<p>Say each prompt naturally, at your normal speed, about 30 cm from the microphone in a quiet room. Each prompt asks for 1 or 2 takes; a take is saved when you press Stop. Recordings stay in this page until you download them; nothing is uploaded.</p>
+<div class="row"><label>Your name or code <input id="who" placeholder="e.g. alex" size="12"></label></div>
+<progress id="prog" value="0" max="1"></progress>
+<div id="prompt">Loading prompts…</div>
+<div id="meta"></div>
+<div class="row">
+<button id="rec" class="primary" disabled>Record</button>
+<button id="play" disabled>Play last take</button>
+<button id="prev">◀ Back</button>
+<button id="next">Next ▶</button>
+<span class="row" style="margin-left:auto"><button id="dl" disabled>Download all (.zip)</button></span>
+</div>
+<div id="status" role="status"></div>
+<ol id="list"></ol>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+let items = [], cur = 0, takes = {}, stream = null, recorder = null, chunks = [], ac = null, lastUrl = null;
+
+fetch('../learner/prompts.json').then(r => r.json()).then(d => {
+  items = d.items.flatMap(it => Array.from({length: it.reps}, (_, i) => ({...it, rep: i + 1})));
+  drawList(); show();
+}).catch(() => { $('#prompt').textContent = 'Could not load learner/prompts.json. Serve the repository folder (python -m http.server) and open /tools/record.html.'; });
+
+const fname = it => `${it.item}_r${it.rep}.wav`;
+function drawList() {
+  $('#list').innerHTML = items.map((it, i) => `<li class="${i === cur ? 'cur' : ''} ${takes[fname(it)] ? 'done' : ''}">${it.text} <small>(${it.session}, take ${it.rep})</small></li>`).join('');
+  const n = Object.keys(takes).length;
+  $('#prog').max = items.length; $('#prog').value = n;
+  $('#dl').disabled = !n;
+}
+function show() {
+  const it = items[cur]; if (!it) return;
+  $('#prompt').textContent = it.text;
+  $('#meta').textContent = `${cur + 1} of ${items.length} · ${it.lang === 'ru' ? 'Russian' : 'English'} · take ${it.rep} of ${it.reps}` + (takes[fname(it)] ? ' · recorded (record again to replace)' : '');
+  $('#rec').disabled = false; $('#play').disabled = !takes[fname(it)];
+  drawList();
+}
+$('#prev').onclick = () => { if (cur > 0) { cur--; show(); } };
+$('#next').onclick = () => { if (cur < items.length - 1) { cur++; show(); } };
+
+$('#rec').onclick = async () => {
+  if (recorder && recorder.state === 'recording') { recorder.stop(); return; }
+  try {
+    if (!stream) stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1}});
+  } catch (e) { $('#status').textContent = 'The browser did not allow the microphone: ' + e.name; return; }
+  ac = ac || new AudioContext();
+  chunks = []; recorder = new MediaRecorder(stream);
+  recorder.ondataavailable = e => chunks.push(e.data);
+  recorder.onstop = async () => {
+    $('#rec').textContent = 'Record'; $('#rec').classList.remove('rec');
+    const it = items[cur];
+    try {
+      const buf = await ac.decodeAudioData(await new Blob(chunks).arrayBuffer());
+      const x = buf.getChannelData(0);
+      takes[fname(it)] = wav(x, buf.sampleRate);
+      $('#status').textContent = `Saved ${fname(it)} (${(x.length / buf.sampleRate).toFixed(1)} s).`;
+      if (cur < items.length - 1) cur++;
+      show();
+    } catch (e) { $('#status').textContent = 'Could not decode that take: ' + e.message; }
+  };
+  recorder.start(); $('#rec').textContent = 'Stop'; $('#rec').classList.add('rec');
+  $('#status').textContent = 'Recording… press Stop when you have finished.';
+};
+$('#play').onclick = () => {
+  const it = items[cur], b = takes[fname(it)]; if (!b) return;
+  if (lastUrl) URL.revokeObjectURL(lastUrl);
+  lastUrl = URL.createObjectURL(new Blob([b], {type: 'audio/wav'})); new Audio(lastUrl).play();
+};
+
+function wav(x, sr) {  // 16-bit PCM mono
+  const n = x.length, b = new ArrayBuffer(44 + 2 * n), v = new DataView(b);
+  const s = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+  s(0, 'RIFF'); v.setUint32(4, 36 + 2 * n, true); s(8, 'WAVE'); s(12, 'fmt '); v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, 2 * sr, true);
+  v.setUint16(32, 2, true); v.setUint16(34, 16, true); s(36, 'data'); v.setUint32(40, 2 * n, true);
+  for (let i = 0; i < n; i++) v.setInt16(44 + 2 * i, Math.max(-1, Math.min(1, x[i])) * 32767, true);
+  return new Uint8Array(b);
+}
+
+// A minimal zip writer (stored, no compression), so the session downloads as one file.
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = d => { let c = 0xFFFFFFFF; for (let i = 0; i < d.length; i++) c = CRC[(c ^ d[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+function zip(files) {
+  const enc = new TextEncoder(), parts = [], central = []; let off = 0;
+  for (const [name, data] of files) {
+    const nm = enc.encode(name), crc = crc32(data), h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint32(14, crc, true);
+    h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, nm.length, true);
+    parts.push(new Uint8Array(h.buffer), nm, data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint32(16, crc, true);
+    c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, nm.length, true); c.setUint32(42, off, true);
+    central.push(new Uint8Array(c.buffer), nm);
+    off += 30 + nm.length + data.length;
+  }
+  const size = central.reduce((a, p) => a + p.length, 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true);
+  e.setUint32(12, size, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...central, new Uint8Array(e.buffer)], {type: 'application/zip'});
+}
+$('#dl').onclick = () => {
+  const who = ($('#who').value || 'learner').replace(/[^\w-]+/g, '_');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(zip(Object.entries(takes).map(([n, d]) => [`${who}/${n}`, d])));
+  a.download = `${who}_session.zip`; a.click();
+  $('#status').textContent = `Unzip into recordings/ so the files sit in recordings/${who}/, then run: uv run pm learner prepare --speaker ${who}`;
+};
+window.addEventListener('beforeunload', e => { if (Object.keys(takes).length) { e.preventDefault(); e.returnValue = ''; } });
+</script>
+</body>
+</html>

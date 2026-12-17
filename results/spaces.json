@@ -1,0 +1,163 @@
+{
+ "lpc_page": {
+  "tier": 0,
+  "kind": "formant",
+  "notes": "the page's current analysis (ported exactly)",
+  "cost_key": "lpc_page",
+  "dims": 3
+ },
+ "burg_5500": {
+  "tier": 0,
+  "kind": "formant",
+  "notes": "Praat Burg, fixed 5500 Hz ceiling",
+  "cost_key": "burg",
+  "dims": 3
+ },
+ "burg_fasttrack": {
+  "tier": 0,
+  "kind": "formant",
+  "notes": "Praat Burg, ceiling chosen per token (Fast Track)",
+  "cost_key": "burg",
+  "dims": 3
+ },
+ "burg_fasttrack_spk": {
+  "tier": 0,
+  "kind": "formant",
+  "notes": "Praat Burg, ceiling chosen per speaker",
+  "cost_key": "burg",
+  "dims": 3
+ },
+ "sparc_ema": {
+  "tier": 2,
+  "kind": "ema",
+  "notes": "SPARC: WavLM-Large L9 -> 12 EMA channels; chart = tongue body position",
+  "cost_key": "wavlm_large+sparc",
+  "dims": 12
+ },
+ "sparc_ema_lda": {
+  "tier": 2,
+  "kind": "ema",
+  "notes": "SPARC EMA, all 12 channels; chart = LDA (learned)",
+  "cost_key": "wavlm_large+sparc",
+  "dims": 12
+ },
+ "ema_distilled": {
+  "tier": 1,
+  "kind": "ema",
+  "notes": "WavLM Base+ -> linear probe imitating SPARC (trained on other speakers); chart = tongue body position",
+  "cost_key": "wavlm_base",
+  "dims": 12
+ },
+ "ema_distilled_lda": {
+  "tier": 1,
+  "kind": "ema",
+  "notes": "distilled EMA, all 12 channels; chart = LDA (learned)",
+  "cost_key": "wavlm_base",
+  "dims": 12
+ },
+ "wavlm_large_L9": {
+  "tier": 2,
+  "kind": "embedding",
+  "notes": "WavLM-Large layer 9, LDA display",
+  "cost_key": "wavlm_large+sparc",
+  "dims": 1024
+ },
+ "wavlm_large_L12": {
+  "tier": 2,
+  "kind": "embedding",
+  "notes": "WavLM-Large layer 12, LDA display",
+  "cost_key": "wavlm_large+sparc",
+  "dims": 1024
+ },
+ "wavlm_large_L18": {
+  "tier": 2,
+  "kind": "embedding",
+  "notes": "WavLM-Large layer 18, LDA display",
+  "cost_key": "wavlm_large+sparc",
+  "dims": 1024
+ },
+ "wavlm_base_L4": {
+  "tier": 1,
+  "kind": "embedding",
+  "notes": "WavLM Base+ layer 4, LDA display",
+  "cost_key": "wavlm_base",
+  "dims": 768
+ },
+ "wavlm_base_L6": {
+  "tier": 1,
+  "kind": "embedding",
+  "notes": "WavLM Base+ layer 6, LDA display",
+  "cost_key": "wavlm_base",
+  "dims": 768
+ },
+ "wavlm_base_L8": {
+  "tier": 1,
+  "kind": "embedding",
+  "notes": "WavLM Base+ layer 8, LDA display",
+  "cost_key": "wavlm_base",
+  "dims": 768
+ },
+ "wavlm_base_L10": {
+  "tier": 1,
+  "kind": "embedding",
+  "notes": "WavLM Base+ layer 10, LDA display",
+  "cost_key": "wavlm_base",
+  "dims": 768
+ },
+ "posteriors": {
+  "tier": 2,
+  "kind": "posterior",
+  "notes": "wav2vec2-lv-60-espeak vowel log-posteriors, LDA display",
+  "cost_key": "posteriors",
+  "dims": 41
+ },
+ "wavlm_base_local_L4": {
+  "tier": 1,
+  "kind": "embedding",
+  "notes": "WavLM Base+ layer 4 on the vowel's audio alone (no word context), LDA display",
+  "cost_key": "wavlm_base_local",
+  "dims": 768
+ },
+ "wavlm_base_local_L6": {
+  "tier": 1,
+  "kind": "embedding",
+  "notes": "WavLM Base+ layer 6 on the vowel's audio alone (no word context), LDA display",
+  "cost_key": "wavlm_base_local",
+  "dims": 768
+ },
+ "wavlm_base_local_L8": {
+  "tier": 1,
+  "kind": "embedding",
+  "notes": "WavLM Base+ layer 8 on the vowel's audio alone (no word context), LDA display",
+  "cost_key": "wavlm_base_local",
+  "dims": 768
+ },
+ "wavlm_base_local_L10": {
+  "tier": 1,
+  "kind": "embedding",
+  "notes": "WavLM Base+ layer 10 on the vowel's audio alone (no word context), LDA display",
+  "cost_key": "wavlm_base_local",
+  "dims": 768
+ },
+ "wavlm_large_local_L9": {
+  "tier": 2,
+  "kind": "embedding",
+  "notes": "WavLM-Large layer 9 on the vowel's audio alone (no word context), LDA display",
+  "cost_key": "wavlm_large_local",
+  "dims": 1024
+ },
+ "wavlm_large_local_L12": {
+  "tier": 2,
+  "kind": "embedding",
+  "notes": "WavLM-Large layer 12 on the vowel's audio alone (no word context), LDA display",
+  "cost_key": "wavlm_large_local",
+  "dims": 1024
+ },
+ "wavlm_large_local_L18": {
+  "tier": 2,
+  "kind": "embedding",
+  "notes": "WavLM-Large layer 18 on the vowel's audio alone (no word context), LDA display",
+  "cost_key": "wavlm_large_local",
+  "dims": 1024
+ }
+}

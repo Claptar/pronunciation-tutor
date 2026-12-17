@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Label learner vowels</title>
+<style>
+:root{color-scheme:light dark;--ink:light-dark(#1d1320,#f2eaf3);--mut:light-dark(#6b5a70,#b9a8bd);--line:light-dark(#e6dbe6,#3a2a40);--acc:light-dark(#0b7566,#5fd6c2);--bg:light-dark(#fff,#150c18)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Segoe UI",sans-serif}
+main{max-width:760px;margin:0 auto;padding:24px 18px 60px}
+h1{font-size:26px;margin:0 0 6px}p{margin:0 0 10px;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+button,input{font:inherit;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--ink);padding:0 14px}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.v{min-width:92px}.v b{font-size:18px;margin-right:6px}
+#n{font-size:22px;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<h1>Which vowel do you hear?</h1>
+<p>Each clip is one English word said by a learner. Listen (as often as you like), pick the vowel you actually hear, not the one you think was intended, then rate how native-like (Southern British) it sounds. The word list is shuffled and the intended word is not shown. Your answers are kept in this browser; export them when done.</p>
+<div class="row"><label>Rater <input id="who" size="12" placeholder="your name"></label><span id="prog" style="margin-left:auto;color:var(--mut)"></span></div>
+<div class="row"><span id="n">Loading…</span><button id="play">▶ Play</button></div>
+<div class="row" id="vowels"></div>
+<div class="row" id="rating"><span style="color:var(--mut)">Native-like?</span></div>
+<div class="row"><button id="prev">◀ Back</button><button id="next">Next ▶</button><span style="margin-left:auto"></span><button id="exp">Export CSV</button></div>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const V = [['iː','heed'],['ɪ','hid'],['e','head'],['æ','had'],['ʌ','hud'],['ɑː','hard'],['ɒ','hod'],['ɔː','hoard'],['ʊ','hood'],['uː',"who'd"],['ɜː','heard'],['?','other / unsure']];
+let clips = [], i = 0, audio = new Audio();
+const key = () => 'pm-labels-' + ($('#who').value || 'anon');
+const load = () => JSON.parse(localStorage.getItem(key()) || '{}');
+const save = d => localStorage.setItem(key(), JSON.stringify(d));
+$('#who').value = localStorage.getItem('pm-rater') || '';
+$('#who').onchange = () => { localStorage.setItem('pm-rater', $('#who').value); show(); };
+$('#vowels').innerHTML = V.map(([v, w]) => `<button class="v" data-v="${v}"><b>${v}</b>${w}</button>`).join('');
+$('#rating').innerHTML += [1, 2, 3, 4, 5].map(r => `<button data-r="${r}">${r}</button>`).join('') + '<span style="color:var(--mut)">1 = clearly foreign, 5 = native</span>';
+fetch('../label/clips/index.json').then(r => r.json()).then(d => { clips = d.clips; show(); })
+  .catch(() => { $('#n').textContent = 'No clips yet: run "uv run pm learner prepare --speaker <name>" first, and serve the repository folder.'; });
+function show() {
+  const c = clips[i]; if (!c) return; const d = load(), a = d[c.id] || {};
+  $('#n').textContent = `Clip ${i + 1} of ${clips.length}`;
+  document.querySelectorAll('[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === a.heard));
+  document.querySelectorAll('[data-r]').forEach(b => b.classList.toggle('on', +b.dataset.r === a.rating));
+  $('#prog').textContent = `${Object.keys(d).length} labelled`;
+  audio.src = '../label/clips/' + c.file; audio.play().catch(() => {});
+}
+function set(k, v) { const c = clips[i], d = load(); d[c.id] = {...(d[c.id] || {}), [k]: v, t: Date.now()}; save(d); show(); }
+$('#vowels').onclick = e => { const b = e.target.closest('[data-v]'); if (b) set('heard', b.dataset.v); };
+$('#rating').onclick = e => { const b = e.target.closest('[data-r]'); if (b) set('rating', +b.dataset.r); };
+$('#play').onclick = () => { audio.currentTime = 0; audio.play(); };
+$('#prev').onclick = () => { if (i > 0) { i--; show(); } };
+$('#next').onclick = () => { if (i < clips.length - 1) { i++; show(); } };
+$('#exp').onclick = () => {
+  const d = load(), who = $('#who').value || 'anon';
+  const rows = ['clip_id,rater,heard,rating'].concat(Object.entries(d).map(([id, a]) => `${id},${who},${a.heard || ''},${a.rating || ''}`));
+  const el = document.createElement('a'); el.href = URL.createObjectURL(new Blob([rows.join('\n')], {type: 'text/csv'}));
+  el.download = `labels_${who.replace(/[^\w-]+/g, '_')}.csv`; el.click();
+};
+</script>
+</body>
+</html>

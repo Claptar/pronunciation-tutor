@@ -1,0 +1,21 @@
+{
+ "threads": 8,
+ "wavlm_base": {
+  "params": 94381936,
+  "fp32_mb": 360.03851318359375,
+  "cpu_s_per_audio_s_2s": 0.045276999999259715,
+  "cpu_s_per_audio_s_8s": 0.03753168749994984
+ },
+ "wavlm_large+sparc": {
+  "params": 315453120,
+  "fp32_mb": 1203.358154296875,
+  "cpu_s_per_audio_s_2s": 0.12798064999969938,
+  "cpu_s_per_audio_s_8s": 0.11830608750005922
+ },
+ "posteriors": {
+  "params": 315840520,
+  "fp32_mb": 1204.8359680175781,
+  "cpu_s_per_audio_s_2s": 0.12367899999935617,
+  "cpu_s_per_audio_s_8s": 0.10490626249998058
+ }
+}
